@@ -97,6 +97,89 @@ export async function createVenueAction(prevState: any, formData: FormData) {
   }
 }
 
+export async function updateVenueAction(prevState: any, formData: FormData) {
+  try {
+    const user = await requireAdminUser();
+    const venueId = formData.get("venueId") as string;
+    if (!venueId) return { error: "Venue ID is required" };
+
+    const rawCoverImage = formData.get("coverImage");
+    
+    const parsed = venueSchema.safeParse({
+      name: formData.get("name"),
+      city: formData.get("city"),
+      address: formData.get("address"),
+      description: formData.get("description"),
+      coverImage: rawCoverImage,
+      status: formData.get("status")
+    });
+
+    if (!parsed.success) {
+      return { 
+        error: `Validation failed: ${Object.values(parsed.error.flatten().fieldErrors).flat().join(", ")}` 
+      };
+    }
+
+    const supabase = await createClient();
+
+    // Security check
+    const { data: existingVenue } = await supabase
+      .from("venues")
+      .select("id, owner_id, cover_image")
+      .eq("id", venueId)
+      .single();
+
+    if (!existingVenue) return { error: "Venue not found" };
+    if (existingVenue.owner_id !== user.id && user.role !== "super_admin") return { error: "Unauthorized" };
+
+    let coverImageUrl = existingVenue.cover_image;
+
+    // Handle Image Upload if new one provided
+    if (rawCoverImage instanceof File && rawCoverImage.size > 0) {
+      const file = rawCoverImage;
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+      const filePath = `${user.id}/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("venues")
+        .upload(filePath, file);
+
+      if (uploadError) {
+        console.error("Upload Error:", uploadError);
+        return { error: "Failed to upload image" };
+      }
+
+      const { data: { publicUrl } } = supabase.storage
+        .from("venues")
+        .getPublicUrl(filePath);
+
+      coverImageUrl = publicUrl;
+    }
+
+    const { error } = await supabase.from("venues").update({
+      name: parsed.data.name,
+      city: parsed.data.city,
+      address: parsed.data.address,
+      description: parsed.data.description,
+      cover_image: coverImageUrl,
+      status: parsed.data.status
+    }).eq("id", venueId);
+
+    if (error) {
+      console.error("Database Error:", error);
+      return { error: "Failed to update venue" };
+    }
+
+    revalidatePath("/venues");
+    revalidatePath("/dashboard");
+    return { success: true };
+  } catch (err: any) {
+    console.error("Action Error:", err);
+    return { error: err.message || "An unexpected error occurred" };
+  }
+}
+
 export async function createHallAction(formData: FormData) {
   const user = await requireAdminUser();
   const parsed = hallSchema.safeParse({

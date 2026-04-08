@@ -10,16 +10,17 @@ import {
   Building2,
   Image as ImageIcon,
   RotateCcw,
-  X
+  X,
+  Edit2
 } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
-import { useFormState } from "react-dom";
+import { useState, useRef, useEffect, useActionState } from "react";
 
-import { createExtraServiceAction, createVenueAction, createMenuPackageAction } from "@/lib/actions/admin";
+import { createExtraServiceAction, createVenueAction, createMenuPackageAction, updateVenueAction } from "@/lib/actions/admin";
 import type { ExtraService, Venue, MenuPackage } from "@/types";
 
 import { StatusBadge } from "@/components/shared/status-badge";
 import { SubmitButton } from "@/components/shared/submit-button";
+import { cn } from "@/lib/utils/cn";
 
 interface VenueManagementViewProps {
   venues: Venue[];
@@ -49,16 +50,34 @@ export function VenueManagementView({
 }: VenueManagementViewProps) {
   const [preview, setPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
+  const [formRef, setFormRef] = useState<HTMLFormElement | null>(null);
+  const [editingVenue, setEditingVenue] = useState<Venue | null>(null);
 
-  const [state, formAction] = useFormState(createVenueAction, null as any);
+  const [state, formAction] = useActionState(
+    editingVenue ? updateVenueAction : createVenueAction, 
+    null as any
+  );
 
   useEffect(() => {
     if (state?.success) {
       setPreview(null);
-      formRef.current?.reset();
+      setEditingVenue(null);
+      formRef?.reset();
     }
-  }, [state]);
+  }, [state, formRef]);
+
+  const handleEdit = (venue: Venue) => {
+    setEditingVenue(venue);
+    setPreview(venue.coverImage);
+    // On mobile, this will be handled by the drawer state if we passed it, 
+    // but for now let's just ensure the form has the data.
+  };
+
+  const handleCancelEdit = () => {
+    setEditingVenue(null);
+    setPreview(null);
+    formRef?.reset();
+  };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -111,7 +130,16 @@ export function VenueManagementView({
                     backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.05), rgba(0,0,0,0.6)), url(${venue.coverImage})`
                   }}
                 >
-                  <div className="absolute top-4 right-4">
+                  <div className="absolute top-4 right-4 flex gap-2">
+                    <button 
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleEdit(venue);
+                      }}
+                      className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/20 backdrop-blur-md text-white border border-white/30 hover:bg-white/40 transition-colors shadow-lg"
+                    >
+                      <Edit2 size={14} />
+                    </button>
                     <StatusBadge value={venue.status} />
                   </div>
                   <div className="absolute bottom-4 left-6 right-4">
@@ -160,7 +188,9 @@ export function VenueManagementView({
             preview={preview} 
             formAction={formAction}
             state={state}
-            formRef={formRef}
+            setFormRef={setFormRef}
+            editingVenue={editingVenue}
+            onCancelEdit={handleCancelEdit}
           />
         </div>
       </section>
@@ -173,59 +203,114 @@ export function VenueManagementView({
         preview={preview} 
         formAction={formAction}
         state={state}
-        formRef={formRef}
+        setFormRef={setFormRef}
+        editingVenue={editingVenue}
+        onCancelEdit={handleCancelEdit}
       />
     </motion.div>
   );
 }
 
-function VenueForms({ venues, fileInputRef, handleImageChange, preview, formAction, state, formRef }: any) {
+function VenueForms({ 
+  venues, 
+  fileInputRef, 
+  handleImageChange, 
+  preview, 
+  formAction, 
+  state, 
+  setFormRef,
+  editingVenue,
+  onCancelEdit
+}: any) {
   return (
     <div className="space-y-6">
-      {/* Create Venue Form */}
+      {/* Create/Edit Venue Form */}
       <form 
-        ref={formRef}
+        ref={(el) => setFormRef(el)}
         action={formAction} 
         className="rounded-[2.5rem] border border-primary/20 bg-card p-8 shadow-elegant lg:glass-panel"
       >
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h3 className="text-xl font-bold tracking-tight text-foreground font-playfair">Create Venue</h3>
-            <p className="text-xs font-medium text-muted-foreground mt-1">Register a new marquee/building</p>
+            <h3 className="text-xl font-bold tracking-tight text-foreground font-playfair">
+              {editingVenue ? "Edit Venue" : "Create Venue"}
+            </h3>
+            <p className="text-xs font-medium text-muted-foreground mt-1">
+              {editingVenue ? `Updating ${editingVenue.name}` : "Register a new marquee/building"}
+            </p>
           </div>
           <div className="h-10 w-10 flex items-center justify-center rounded-2xl bg-primary text-white shadow-lg">
-            <Plus size={20} strokeWidth={3} />
+            {editingVenue ? <Edit2 size={20} /> : <Plus size={20} strokeWidth={3} />}
           </div>
         </div>
+
+        {editingVenue && (
+          <input type="hidden" name="venueId" value={editingVenue.id} />
+        )}
 
         <div className="space-y-4">
           <div className="space-y-1">
             <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Venue name</label>
-            <input name="name" placeholder="Grand Marquee & Gardens" className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" required />
+            <input 
+              name="name" 
+              placeholder="Grand Marquee & Gardens" 
+              defaultValue={editingVenue?.name}
+              key={`name-${editingVenue?.id}`}
+              className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" 
+              required 
+            />
           </div>
           
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">City</label>
-              <input name="city" placeholder="Lahore" className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" required />
+              <input 
+                name="city" 
+                placeholder="Lahore" 
+                defaultValue={editingVenue?.city}
+                key={`city-${editingVenue?.id}`}
+                className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" 
+                required 
+              />
             </div>
             <div className="space-y-1">
               <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Status</label>
-              <select name="status" defaultValue="active" className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none">
+              <select 
+                name="status" 
+                defaultValue={editingVenue?.status || "active"} 
+                key={`status-${editingVenue?.id}`}
+                className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none"
+              >
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
+                <option value="archived">Archived</option>
               </select>
             </div>
           </div>
 
           <div className="space-y-1">
             <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Full address</label>
-            <input name="address" placeholder="123 Main St, Sector H" className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" required />
+            <input 
+              name="address" 
+              placeholder="123 Main St, Sector H" 
+              defaultValue={editingVenue?.address}
+              key={`address-${editingVenue?.id}`}
+              className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" 
+              required 
+            />
           </div>
 
           <div className="space-y-1">
             <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Description</label>
-            <textarea name="description" placeholder="A premium multi-space establishment..." rows={3} className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" required />
+            <textarea 
+              name="description" 
+              placeholder="A premium multi-space establishment..." 
+              rows={3} 
+              defaultValue={editingVenue?.description}
+              key={`desc-${editingVenue?.id}`}
+              className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" 
+              required 
+            />
           </div>
 
           <div className="space-y-1">
@@ -238,7 +323,7 @@ function VenueForms({ venues, fileInputRef, handleImageChange, preview, formActi
                 onChange={handleImageChange}
                 accept="image/*"
                 className="hidden"
-                required
+                required={!editingVenue}
               />
               <div 
                 onClick={() => fileInputRef.current?.click()}
@@ -276,12 +361,26 @@ function VenueForms({ venues, fileInputRef, handleImageChange, preview, formActi
             </p>
           )}
 
-          <SubmitButton 
-            loadingText="Registering Venue..."
-            className="w-full bg-primary py-4 text-sm font-bold text-white shadow-lg shadow-primary/20 rounded-2xl"
-          >
-            Register Venue <ChevronRight size={18} />
-          </SubmitButton>
+          <div className="flex gap-3">
+            {editingVenue && (
+              <button
+                type="button"
+                onClick={onCancelEdit}
+                className="flex-1 rounded-2xl border border-border bg-muted/30 px-4 py-4 text-sm font-bold text-muted-foreground hover:bg-muted/50 transition-all"
+              >
+                Cancel
+              </button>
+            )}
+            <SubmitButton 
+              loadingText={editingVenue ? "Updating..." : "Registering..."}
+              className={cn(
+                "flex-grow bg-primary py-4 text-sm font-bold text-white shadow-lg shadow-primary/20 rounded-2xl",
+                editingVenue && "bg-secondary shadow-secondary/20"
+              )}
+            >
+              {editingVenue ? "Update Details" : "Register Venue"} <ChevronRight size={18} />
+            </SubmitButton>
+          </div>
         </div>
       </form>
 
@@ -289,10 +388,10 @@ function VenueForms({ venues, fileInputRef, handleImageChange, preview, formActi
         {/* Add Menu Package Form */}
         <form action={createMenuPackageAction} className="rounded-[2.5rem] border border-border/50 bg-card p-6 shadow-elegant lg:glass-panel">
           <h3 className="text-sm font-bold text-foreground mb-4 font-playfair">Add Menu (Venue-wide)</h3>
-          <div className="space-y-4">
-            <select name="venueId" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs font-medium outline-none h-11" required defaultValue="">
-              <option value="" disabled>Select Venue</option>
-              {venues.map((v: any) => (<option key={v.id} value={v.id}>{v.name}</option>))}
+          <div className="space-y-3">
+            <select name="venueId" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required>
+              <option value="">Select Venue</option>
+              {venues.map((v: any) => <option key={v.id} value={v.id}>{v.name}</option>)}
             </select>
             <input name="name" placeholder="Package name" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
             <input name="pricePerHead" type="number" placeholder="Price per head" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
@@ -308,13 +407,13 @@ function VenueForms({ venues, fileInputRef, handleImageChange, preview, formActi
 
         {/* Add Extra Service Form */}
         <form action={createExtraServiceAction} className="rounded-[2.5rem] border border-border/50 bg-card p-6 shadow-elegant lg:glass-panel">
-          <h3 className="text-sm font-bold text-foreground mb-4 font-playfair">Add Service (Venue-wide)</h3>
-          <div className="space-y-4">
-            <select name="venueId" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs font-medium outline-none h-11" required defaultValue="">
-              <option value="" disabled>Select Venue</option>
-              {venues.map((v: any) => (<option key={v.id} value={v.id}>{v.name}</option>))}
+          <h3 className="text-sm font-bold text-foreground mb-4 font-playfair">Add Extra Service</h3>
+          <div className="space-y-3">
+            <select name="venueId" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required>
+              <option value="">Select Venue</option>
+              {venues.map((v: any) => <option key={v.id} value={v.id}>{v.name}</option>)}
             </select>
-            <input name="name" placeholder="Service name" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
+            <input name="name" placeholder="Service name (e.g., DJ)" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
             <input name="price" type="number" placeholder="Price" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
             <select name="pricingModel" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11">
               <option value="flat">Flat Price</option>
