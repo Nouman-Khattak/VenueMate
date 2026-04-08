@@ -18,6 +18,7 @@ import { createHallAction } from "@/lib/actions/admin";
 import type { Hall, Venue } from "@/types";
 
 import { StatusBadge } from "@/components/shared/status-badge";
+import { SubmitButton } from "@/components/shared/submit-button";
 
 interface HallManagementViewProps {
   halls: Hall[];
@@ -186,9 +187,12 @@ function HallForms({ venues }: { venues: Venue[] }) {
             </select>
           </div>
 
-          <button type="submit" className="w-full mt-4 h-14 flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-4 text-sm font-bold text-white shadow-xl shadow-primary/20 transition-all hover:bg-primary/90 hover:scale-[1.01] active:scale-[0.99]">
+          <SubmitButton 
+            loadingText="Initializing..."
+            className="w-full mt-4 h-14 bg-primary text-sm font-bold text-white shadow-xl shadow-primary/20 rounded-2xl"
+          >
             Initialize Hall <ChevronRight size={18} />
-          </button>
+          </SubmitButton>
         </div>
       </form>
 

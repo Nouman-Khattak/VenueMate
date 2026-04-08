@@ -12,12 +12,14 @@ import {
   RotateCcw,
   X
 } from "lucide-react";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { useFormState } from "react-dom";
 
 import { createExtraServiceAction, createVenueAction, createMenuPackageAction } from "@/lib/actions/admin";
 import type { ExtraService, Venue, MenuPackage } from "@/types";
 
 import { StatusBadge } from "@/components/shared/status-badge";
+import { SubmitButton } from "@/components/shared/submit-button";
 
 interface VenueManagementViewProps {
   venues: Venue[];
@@ -47,6 +49,16 @@ export function VenueManagementView({
 }: VenueManagementViewProps) {
   const [preview, setPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const [state, formAction] = useFormState(createVenueAction, null as any);
+
+  useEffect(() => {
+    if (state?.success) {
+      setPreview(null);
+      formRef.current?.reset();
+    }
+  }, [state]);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -141,21 +153,41 @@ export function VenueManagementView({
       {/* Forms Sidebar (Desktop) */}
       <section className="hidden xl:block">
         <div className="sticky top-6 space-y-6">
-          <VenueForms venues={venues} fileInputRef={fileInputRef} handleImageChange={handleImageChange} preview={preview} />
+          <VenueForms 
+            venues={venues} 
+            fileInputRef={fileInputRef} 
+            handleImageChange={handleImageChange} 
+            preview={preview} 
+            formAction={formAction}
+            state={state}
+            formRef={formRef}
+          />
         </div>
       </section>
 
       {/* Mobile Form Drawer */}
-      <MobileFormDrawer venues={venues} fileInputRef={fileInputRef} handleImageChange={handleImageChange} preview={preview} />
+      <MobileFormDrawer 
+        venues={venues} 
+        fileInputRef={fileInputRef} 
+        handleImageChange={handleImageChange} 
+        preview={preview} 
+        formAction={formAction}
+        state={state}
+        formRef={formRef}
+      />
     </motion.div>
   );
 }
 
-function VenueForms({ venues, fileInputRef, handleImageChange, preview }: any) {
+function VenueForms({ venues, fileInputRef, handleImageChange, preview, formAction, state, formRef }: any) {
   return (
     <div className="space-y-6">
       {/* Create Venue Form */}
-      <form action={createVenueAction} className="rounded-[2.5rem] border border-primary/20 bg-card p-8 shadow-elegant lg:glass-panel">
+      <form 
+        ref={formRef}
+        action={formAction} 
+        className="rounded-[2.5rem] border border-primary/20 bg-card p-8 shadow-elegant lg:glass-panel"
+      >
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h3 className="text-xl font-bold tracking-tight text-foreground font-playfair">Create Venue</h3>
@@ -238,9 +270,18 @@ function VenueForms({ venues, fileInputRef, handleImageChange, preview }: any) {
             </div>
           </div>
 
-          <button type="submit" className="w-full flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-4 text-sm font-bold text-white shadow-lg transition-all hover:bg-primary/90 hover:scale-[1.01] active:scale-[0.99] shadow-primary/20">
+          {state?.error && (
+            <p className="text-xs font-bold text-destructive bg-destructive/10 p-3 rounded-xl border border-destructive/20 mb-2">
+              {state.error}
+            </p>
+          )}
+
+          <SubmitButton 
+            loadingText="Registering Venue..."
+            className="w-full bg-primary py-4 text-sm font-bold text-white shadow-lg shadow-primary/20 rounded-2xl"
+          >
             Register Venue <ChevronRight size={18} />
-          </button>
+          </SubmitButton>
         </div>
       </form>
 
@@ -256,9 +297,12 @@ function VenueForms({ venues, fileInputRef, handleImageChange, preview }: any) {
             <input name="name" placeholder="Package name" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
             <input name="pricePerHead" type="number" placeholder="Price per head" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
             <textarea name="items" placeholder="Items (comma separated)" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none min-h-[80px]" required />
-            <button type="submit" className="w-full rounded-xl bg-primary/10 border border-primary/20 px-4 py-3 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-white">
+            <SubmitButton 
+              loadingText="Saving..."
+              className="rounded-xl bg-primary/10 border border-primary/20 py-3 text-xs font-bold text-primary hover:bg-primary hover:text-white"
+            >
               Save Menu Package
-            </button>
+            </SubmitButton>
           </div>
         </form>
 
@@ -276,9 +320,12 @@ function VenueForms({ venues, fileInputRef, handleImageChange, preview }: any) {
               <option value="flat">Flat Price</option>
               <option value="per_guest">Per Guest</option>
             </select>
-            <button type="submit" className="w-full rounded-xl bg-primary/10 border border-primary/20 px-4 py-3 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-white">
+            <SubmitButton 
+              loadingText="Saving..."
+              className="rounded-xl bg-primary/10 border border-primary/20 py-3 text-xs font-bold text-primary hover:bg-primary hover:text-white"
+            >
               Save Extra Service
-            </button>
+            </SubmitButton>
           </div>
         </form>
       </div>
@@ -286,7 +333,7 @@ function VenueForms({ venues, fileInputRef, handleImageChange, preview }: any) {
   );
 }
 
-function MobileFormDrawer({ venues, fileInputRef, handleImageChange, preview }: any) {
+function MobileFormDrawer({ venues, fileInputRef, handleImageChange, preview, formAction, state, formRef }: any) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -325,7 +372,15 @@ function MobileFormDrawer({ venues, fileInputRef, handleImageChange, preview }: 
                   <X size={20} />
                 </button>
               </div>
-              <VenueForms venues={venues} fileInputRef={fileInputRef} handleImageChange={handleImageChange} preview={preview} />
+              <VenueForms 
+                venues={venues} 
+                fileInputRef={fileInputRef} 
+                handleImageChange={handleImageChange} 
+                preview={preview} 
+                formAction={formAction}
+                state={state}
+                formRef={formRef}
+              />
             </motion.div>
           </>
         )}

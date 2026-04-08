@@ -4,7 +4,7 @@ export const venueSchema = z.object({
   name: z.string().min(3),
   city: z.string().min(2),
   address: z.string().min(5),
-  description: z.string().min(20),
+  description: z.string().min(5),
   coverImage: z.any(),
   status: z.enum(["active", "inactive", "archived"]).default("active")
 });

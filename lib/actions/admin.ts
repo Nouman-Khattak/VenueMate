@@ -20,8 +20,9 @@ function stringToList(value: string) {
     .filter(Boolean);
 }
 
-export async function createVenueAction(formData: FormData) {
-  const user = await requireAdminUser();
+export async function createVenueAction(prevState: any, formData: FormData) {
+  try {
+    const user = await requireAdminUser();
   const rawCoverImage = formData.get("coverImage");
   
   const parsed = venueSchema.safeParse({
@@ -33,59 +34,67 @@ export async function createVenueAction(formData: FormData) {
     status: formData.get("status")
   });
 
-  if (!parsed.success) {
-    revalidatePath("/venues");
-    return;
-  }
-
-  const supabase = await createClient();
-  let coverImageUrl = "";
-
-  // Handle Image Upload
-  if (rawCoverImage instanceof File && rawCoverImage.size > 0) {
-    const file = rawCoverImage;
-    const fileExt = file.name.split(".").pop();
-    const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
-    const filePath = `${user.id}/${fileName}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from("venues")
-      .upload(filePath, file);
-
-    if (uploadError) {
-      console.error("Upload Error:", uploadError);
-      throw new Error("Failed to upload image");
+    if (!parsed.success) {
+      return { 
+        error: `Validation failed: ${Object.values(parsed.error.flatten().fieldErrors).flat().join(", ")}` 
+      };
     }
 
-    const { data: { publicUrl } } = supabase.storage
-      .from("venues")
-      .getPublicUrl(filePath);
+    const supabase = await createClient();
+    let coverImageUrl = "";
 
-    coverImageUrl = publicUrl;
-  } else if (typeof rawCoverImage === "string") {
-    // Fallback for existing URLs if needed
-    coverImageUrl = rawCoverImage;
+    // Handle Image Upload
+    if (rawCoverImage instanceof File && rawCoverImage.size > 0) {
+      const file = rawCoverImage;
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+      const filePath = `${user.id}/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("venues")
+        .upload(filePath, file);
+
+      if (uploadError) {
+        console.error("Upload Error:", uploadError);
+        return { error: "Failed to upload image" };
+      }
+
+      const { data: { publicUrl } } = supabase.storage
+        .from("venues")
+        .getPublicUrl(filePath);
+
+      coverImageUrl = publicUrl;
+    } else if (typeof rawCoverImage === "string") {
+      coverImageUrl = rawCoverImage;
+    }
+
+    if (!coverImageUrl) {
+      return { error: "Cover image is required" };
+    }
+
+    const { error } = await supabase.from("venues").insert({
+      owner_id: user.id,
+      name: parsed.data.name,
+      city: parsed.data.city,
+      address: parsed.data.address,
+      description: parsed.data.description,
+      cover_image: coverImageUrl,
+      gallery: [coverImageUrl],
+      status: parsed.data.status
+    });
+
+    if (error) {
+      console.error("Database Error:", error);
+      return { error: "Failed to save venue to database" };
+    }
+
+    revalidatePath("/venues");
+    revalidatePath("/dashboard");
+    return { success: true };
+  } catch (err: any) {
+    console.error("Action Error:", err);
+    return { error: err.message || "An unexpected error occurred" };
   }
-
-  if (!coverImageUrl) {
-    throw new Error("Cover image is required");
-  }
-
-  const { error } = await supabase.from("venues").insert({
-    owner_id: user.id,
-    name: parsed.data.name,
-    city: parsed.data.city,
-    address: parsed.data.address,
-    description: parsed.data.description,
-    cover_image: coverImageUrl,
-    gallery: [coverImageUrl],
-    status: parsed.data.status
-  });
-
-  if (error) throw error;
-
-  revalidatePath("/venues");
-  revalidatePath("/dashboard");
 }
 
 export async function createHallAction(formData: FormData) {
