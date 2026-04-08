@@ -106,7 +106,7 @@ export function DashboardOverview({
                 <History size={20} />
               </div>
               <div>
-                <h2 className="text-xl font-bold tracking-tight text-foreground">Upcoming Schedule</h2>
+                <h2 className="text-2xl font-bold tracking-tight text-foreground font-playfair">Upcoming Schedule</h2>
                 <p className="text-xs font-medium text-muted-foreground">Recent bookings and event requests</p>
               </div>
             </div>
@@ -167,7 +167,7 @@ export function DashboardOverview({
                 <Activity size={20} />
               </div>
               <div>
-                <h2 className="text-xl font-bold tracking-tight text-foreground">Live Pulse</h2>
+                <h2 className="text-2xl font-bold tracking-tight text-foreground font-playfair">Live Pulse</h2>
                 <p className="text-xs font-medium text-muted-foreground">System updates and alerts</p>
               </div>
             </div>

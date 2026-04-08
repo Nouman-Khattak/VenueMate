@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { 
   Plus, 
   MapPin, 
@@ -9,8 +9,10 @@ import {
   ChevronRight,
   Building2,
   LayoutDashboard,
-  Package
+  Package,
+  X
 } from "lucide-react";
+import { useState } from "react";
 
 import { createHallAction } from "@/lib/actions/admin";
 import type { Hall, Venue } from "@/types";
@@ -46,151 +48,216 @@ export function HallManagementView({
       variants={container}
       initial="hidden"
       animate="show"
-      className="grid gap-8 xl:grid-cols-[1.15fr_0.85fr] pb-12"
+      className="grid gap-8 pb-32 xl:grid-cols-[1fr_380px] xl:pb-12"
     >
       {/* Hall Listings */}
       <section className="space-y-8">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground">Hall/Room Inventory</h2>
-            <p className="text-sm font-medium text-muted-foreground">Manage individual event spaces within your venues</p>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground font-playfair">Room Inventory</h2>
+            <p className="text-sm font-medium text-muted-foreground">Manage individual event spaces within your buildings</p>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <LayoutDashboard size={20} />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-inner">
+            <LayoutDashboard size={24} />
           </div>
         </div>
 
-        {halls.length === 0 ? (
-          <div className="rounded-[2.5rem] border-2 border-dashed border-border/40 p-12 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/30 text-muted-foreground mb-4">
-              <Plus size={32} />
+        <div className="grid gap-6">
+          {halls.length === 0 ? (
+            <div className="rounded-[3rem] border-2 border-dashed border-border/40 p-16 text-center bg-card/30 backdrop-blur-md">
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 text-primary mb-6 shadow-inner">
+                <Plus size={40} />
+              </div>
+              <h3 className="text-2xl font-bold text-foreground font-playfair">No halls found</h3>
+              <p className="text-sm text-muted-foreground mt-2 max-w-xs mx-auto">Create your first room using the management tools below.</p>
             </div>
-            <h3 className="text-lg font-bold text-foreground">No halls found</h3>
-            <p className="text-sm text-muted-foreground mt-1">Select a venue and create your first room in the sidebar.</p>
-          </div>
-        ) : (
-          halls.map((hall) => {
-            const venue = venues.find(v => v.id === hall.venueId);
-            return (
-              <motion.article
-                key={hall.id}
-                variants={item}
-                className="group overflow-hidden rounded-[2.5rem] border border-border/50 bg-card shadow-elegant transition-all duration-300 hover:shadow-xl lg:glass-card p-8"
-              >
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                        <Building2 size={24} />
+          ) : (
+            halls.map((hall) => {
+              const venue = venues.find(v => v.id === hall.venueId);
+              return (
+                <motion.article
+                  key={hall.id}
+                  variants={item}
+                  className="group relative overflow-hidden rounded-[2.5rem] border border-border/50 bg-card shadow-elegant transition-all duration-300 hover:shadow-2xl lg:glass-card p-10"
+                >
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                    <div className="space-y-6">
+                      <div className="flex items-center gap-4">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-inner">
+                          <Building2 size={28} />
+                        </div>
+                        <div>
+                          <h3 className="text-2xl font-bold tracking-tight text-foreground font-playfair">{hall.name}</h3>
+                          <div className="mt-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground/60">
+                            Managed within <span className="text-primary">{venue?.name ?? "Unknown Establishment"}</span>
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <h2 className="text-2xl font-bold tracking-tight text-foreground">{hall.name}</h2>
-                        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground/60 mt-0.5">
-                          Inside <span className="text-primary">{venue?.name ?? "Unknown Venue"}</span>
-                        </p>
+
+                      <div className="flex flex-wrap gap-4">
+                         <div className="flex items-center gap-2.5 rounded-2xl bg-accent px-5 py-2.5 border border-primary/10">
+                           <Users size={16} className="text-primary" />
+                           <span className="text-sm font-bold text-foreground">{hall.capacity.toLocaleString()} Capacity</span>
+                         </div>
+                         <div className="flex items-center gap-2.5 rounded-2xl bg-accent px-5 py-2.5 border border-primary/10">
+                           <Banknote size={16} className="text-primary" />
+                           <span className="text-sm font-bold text-foreground">PKR {hall.hallRent.toLocaleString()} Base Rent</span>
+                         </div>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-4 pt-2">
-                       <div className="flex items-center gap-2 rounded-2xl bg-muted/30 px-4 py-2 border border-border/40">
-                         <Users size={14} className="text-primary/70" />
-                         <span className="text-sm font-bold text-foreground">{hall.capacity} guests</span>
-                       </div>
-                       <div className="flex items-center gap-2 rounded-2xl bg-muted/30 px-4 py-2 border border-border/40">
-                         <Banknote size={14} className="text-primary/70" />
-                         <span className="text-sm font-bold text-foreground">PKR {hall.hallRent.toLocaleString()} Rent</span>
-                       </div>
+                    <div className="flex items-center justify-end gap-6 pt-6 border-t border-border/30 lg:pt-0 lg:border-0">
+                      <StatusBadge value={hall.status} />
+                      <button className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border/40 bg-muted/30 text-muted-foreground transition-all hover:bg-primary hover:text-white hover:border-primary hover:scale-105 active:scale-95 shadow-soft">
+                         <ChevronRight size={20} />
+                      </button>
                     </div>
                   </div>
-
-                  <div className="flex flex-col items-end gap-3">
-                    <StatusBadge value={hall.status} />
-                    <button className="flex h-10 w-10 items-center justify-center rounded-2xl border border-border/50 bg-card text-muted-foreground transition-all hover:bg-primary hover:text-white hover:border-primary">
-                       <ChevronRight size={18} />
-                    </button>
-                  </div>
-                </div>
-              </motion.article>
-            );
-          })
-        )}
+                </motion.article>
+              );
+            })
+          )}
+        </div>
       </section>
 
-      {/* Forms Sidebar */}
-      <section className="space-y-8">
-         <div className="sticky top-6 space-y-6">
-            {/* Create Hall Form */}
-            <form action={createHallAction} className="rounded-[2.5rem] border border-primary/20 bg-card p-8 shadow-elegant lg:glass-panel">
-              <div className="mb-6 flex items-center justify-between">
-                <div>
-                  <h3 className="text-xl font-bold tracking-tight text-foreground">Create Hall</h3>
-                  <p className="text-xs font-medium text-muted-foreground mt-1">Add a new room to a building</p>
-                </div>
-                <div className="h-10 w-10 flex items-center justify-center rounded-2xl bg-primary text-white shadow-lg">
-                  <Plus size={20} strokeWidth={3} />
-                </div>
-              </div>
+      {/* Forms Sidebar (Desktop) */}
+      <section className="hidden xl:block">
+        <div className="sticky top-6 space-y-6">
+          <HallForms venues={venues} />
+        </div>
+      </section>
 
-              <div className="space-y-4">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Parent Venue</label>
-                  <select 
-                    name="venueId" 
-                    defaultValue=""
-                    className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" 
-                    required
-                  >
-                    <option value="" disabled>Select a building...</option>
-                    {venues.map((v) => (<option key={v.id} value={v.id}>{v.name}</option>))}
-                  </select>
-                </div>
+      {/* Mobile Form Drawer */}
+      <MobileHallDrawer venues={venues} />
+    </motion.div>
+  );
+}
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Hall name</label>
-                  <input name="name" placeholder="Executive Suite" className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" required />
-                </div>
-                
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Capacity</label>
-                    <input name="capacity" type="number" placeholder="500" className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" required />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Hall rent</label>
-                    <input name="hallRent" type="number" placeholder="50000" className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" required />
-                  </div>
-                </div>
+function HallForms({ venues }: { venues: Venue[] }) {
+  return (
+    <div className="space-y-6">
+      {/* Create Hall Form */}
+      <form action={createHallAction} className="rounded-[2.5rem] border border-primary/20 bg-card p-8 shadow-elegant lg:glass-panel">
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h3 className="text-xl font-bold tracking-tight text-foreground font-playfair">Initialize space</h3>
+            <p className="text-xs font-medium text-muted-foreground mt-1">Configure a new room assignment</p>
+          </div>
+          <div className="h-12 w-12 flex items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20">
+            <Plus size={24} strokeWidth={3} />
+          </div>
+        </div>
 
-                <div className="space-y-1 pt-2">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Default Status</label>
-                  <select name="status" className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none">
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                  </select>
-                </div>
+        <div className="space-y-5">
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Parent Location</label>
+            <select 
+              name="venueId" 
+              defaultValue=""
+              className="w-full h-12 rounded-2xl border border-border/50 bg-muted/20 px-4 py-2.5 text-sm font-medium focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" 
+              required
+            >
+              <option value="" disabled>Select establishment...</option>
+              {venues.map((v) => (<option key={v.id} value={v.id}>{v.name}</option>))}
+            </select>
+          </div>
 
-                <button type="submit" className="w-full mt-4 flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-4 text-sm font-bold text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]">
-                  Initialize Hall <ChevronRight size={18} />
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Room Title</label>
+            <input name="name" placeholder="Grand Ballroom" className="w-full h-12 rounded-2xl border border-border/50 bg-muted/20 px-4 py-2.5 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" required />
+          </div>
+          
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Guest Limit</label>
+              <input name="capacity" type="number" placeholder="800" className="w-full h-12 rounded-2xl border border-border/50 bg-muted/20 px-4 py-2.5 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" required />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Base Rental</label>
+              <input name="hallRent" type="number" placeholder="45000" className="w-full h-12 rounded-2xl border border-border/50 bg-muted/20 px-4 py-2.5 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" required />
+            </div>
+          </div>
+
+          <div className="space-y-1.5 pt-1">
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Operational State</label>
+            <select name="status" defaultValue="active" className="w-full h-12 rounded-2xl border border-border/50 bg-muted/20 px-4 py-2.5 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none">
+              <option value="active">Active & Open</option>
+              <option value="inactive">System Maintenance</option>
+            </select>
+          </div>
+
+          <button type="submit" className="w-full mt-4 h-14 flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-4 text-sm font-bold text-white shadow-xl shadow-primary/20 transition-all hover:bg-primary/90 hover:scale-[1.01] active:scale-[0.99]">
+            Initialize Hall <ChevronRight size={18} />
+          </button>
+        </div>
+      </form>
+
+      <div className="rounded-[2.5rem] border border-border/50 bg-card p-8 shadow-elegant lg:glass-panel relative overflow-hidden group">
+         <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+            <Package size={80} />
+         </div>
+         <div className="flex items-center gap-3 text-primary mb-5">
+            <Package size={20} />
+            <h4 className="text-sm font-bold tracking-tight">System Architecture Note</h4>
+         </div>
+         <p className="text-xs text-muted-foreground leading-relaxed font-medium">
+           Menus and Location Services are distributed at the <strong>Building Level</strong>. Changing these for an establishment will affect all rooms within it.
+         </p>
+         <div className="mt-8 flex flex-col gap-2">
+            <a href="/venues" className="inline-flex items-center gap-2 rounded-xl bg-primary/5 px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest text-primary transition-colors hover:bg-primary/10">
+              Go to Location Manager <ChevronRight size={12} />
+            </a>
+         </div>
+      </div>
+    </div>
+  );
+}
+
+function MobileHallDrawer({ venues }: { venues: Venue[] }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <button 
+        onClick={() => setIsOpen(true)}
+        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex h-16 items-center gap-3 rounded-full bg-secondary px-8 text-white shadow-2xl transition-transform hover:scale-105 active:scale-95 xl:hidden font-bold text-sm tracking-wide"
+      >
+        <Plus size={24} strokeWidth={3} />
+        Add Hall
+      </button>
+
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsOpen(false)}
+              className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-md xl:hidden"
+            />
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="fixed inset-x-0 bottom-0 z-[70] max-h-[90vh] overflow-y-auto rounded-t-[3.5rem] border-t border-white/20 bg-background p-10 pb-16 shadow-2xl xl:hidden"
+            >
+              <div className="mx-auto mb-10 h-1.5 w-16 rounded-full bg-muted/60" onClick={() => setIsOpen(false)} />
+              <div className="flex items-center justify-between mb-8">
+                <h2 className="text-3xl font-bold font-playfair">Hall Configuration</h2>
+                <button 
+                  onClick={() => setIsOpen(false)}
+                  className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+                >
+                  <X size={24} />
                 </button>
               </div>
-            </form>
-
-            <div className="rounded-[2.5rem] border border-border/50 bg-card p-8 shadow-elegant lg:glass-panel">
-               <div className="flex items-center gap-3 text-primary mb-4">
-                  <Package size={20} />
-                  <h4 className="text-sm font-bold">Information Management</h4>
-               </div>
-               <p className="text-xs text-muted-foreground leading-relaxed">
-                 Menus, Services, and Pricing Packages are managed at the <strong>Venue Level</strong> to ensure consistency across all halls in the same building.
-               </p>
-               <div className="mt-6 flex flex-col gap-2">
-                  <a href="/venues" className="text-[10px] font-bold uppercase tracking-widest text-primary hover:underline flex items-center gap-1">
-                    Go to Venues <ChevronRight size={10} />
-                  </a>
-               </div>
-            </div>
-         </div>
-      </section>
-    </motion.div>
+              <HallForms venues={venues} />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

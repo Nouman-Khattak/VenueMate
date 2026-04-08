@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
-import { Inter, Fira_Code } from "next/font/google";
+import { Karla, Playfair_Display_SC } from "next/font/google";
 
 import "./globals.css";
 
-const inter = Inter({
+const karla = Karla({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-karla",
 });
 
-const firaCode = Fira_Code({
+const playfair = Playfair_Display_SC({
   subsets: ["latin"],
-  variable: "--font-fira-code",
+  weight: ["400", "700"],
+  variable: "--font-playfair",
 });
 
 export const metadata: Metadata = {
@@ -24,8 +25,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${firaCode.variable}`}>
-      <body className="antialiased">{children}</body>
+    <html lang="en" className={`${karla.variable} ${playfair.variable}`}>
+      <body className="antialiased font-sans">{children}</body>
     </html>
   );
 }

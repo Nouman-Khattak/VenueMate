@@ -18,10 +18,12 @@ export function LogoutButton() {
     <button
       type="button"
       onClick={handleLogout}
-      className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-accent hover:text-accent"
+      className="group relative flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-muted-foreground transition-all duration-300 hover:bg-destructive/10 hover:text-destructive"
     >
-      <LogOut className="h-4 w-4" />
-      Logout
+      <LogOut className="relative z-10 h-4 w-4 transition-colors duration-300 group-hover:text-destructive" />
+      <span className="relative z-10 transition-colors duration-300 group-hover:text-destructive">
+        Logout
+      </span>
     </button>
   );
 }
