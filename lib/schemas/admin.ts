@@ -1,0 +1,44 @@
+import { z } from "zod";
+
+export const venueSchema = z.object({
+  name: z.string().min(3),
+  city: z.string().min(2),
+  address: z.string().min(5),
+  description: z.string().min(20),
+  coverImage: z.string().url(),
+  status: z.enum(["active", "inactive", "archived"]).default("active")
+});
+
+export const hallSchema = z.object({
+  venueId: z.string().min(1),
+  name: z.string().min(2),
+  capacity: z.coerce.number().int().positive(),
+  hallRent: z.coerce.number().positive(),
+  status: z.enum(["active", "inactive", "archived"]).default("active")
+});
+
+export const menuPackageSchema = z.object({
+  venueId: z.string().min(1),
+  name: z.string().min(2),
+  pricePerHead: z.coerce.number().positive(),
+  items: z.string().min(3)
+});
+
+export const extraServiceSchema = z.object({
+  venueId: z.string().min(1),
+  name: z.string().min(2),
+  price: z.coerce.number().positive(),
+  pricingModel: z.enum(["flat", "per_guest"])
+});
+
+export const bookingReviewSchema = z.object({
+  bookingId: z.string().min(1),
+  action: z.enum(["approve", "reject"]),
+  reason: z.string().max(250).optional()
+});
+
+export const paymentSchema = z.object({
+  bookingId: z.string().min(1),
+  amount: z.coerce.number().positive(),
+  reference: z.string().min(3)
+});

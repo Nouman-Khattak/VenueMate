@@ -1,0 +1,313 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { requireAdminUser } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+import {
+  bookingReviewSchema,
+  extraServiceSchema,
+  hallSchema,
+  menuPackageSchema,
+  paymentSchema,
+  venueSchema
+} from "@/lib/schemas/admin";
+
+function stringToList(value: string) {
+  return value
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+export async function createVenueAction(formData: FormData) {
+  const user = await requireAdminUser();
+  const parsed = venueSchema.safeParse({
+    name: formData.get("name"),
+    city: formData.get("city"),
+    address: formData.get("address"),
+    description: formData.get("description"),
+    coverImage: formData.get("coverImage"),
+    status: formData.get("status")
+  });
+
+  if (!parsed.success) {
+    revalidatePath("/venues");
+    return;
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("venues").insert({
+    owner_id: user.id,
+    name: parsed.data.name,
+    city: parsed.data.city,
+    address: parsed.data.address,
+    description: parsed.data.description,
+    cover_image: parsed.data.coverImage,
+    gallery: [parsed.data.coverImage],
+    status: parsed.data.status
+  });
+
+  if (error) throw error;
+
+  revalidatePath("/venues");
+  revalidatePath("/dashboard");
+}
+
+export async function createHallAction(formData: FormData) {
+  const user = await requireAdminUser();
+  const parsed = hallSchema.safeParse({
+    venueId: formData.get("venueId"),
+    name: formData.get("name"),
+    capacity: formData.get("capacity"),
+    hallRent: formData.get("hallRent"),
+    status: formData.get("status")
+  });
+
+  if (!parsed.success) {
+    revalidatePath("/halls");
+    return;
+  }
+
+  const supabase = await createClient();
+
+  // Security check: Verify user owns the venue
+  if (user.role === "owner") {
+    const { data: venue } = await supabase
+      .from("venues")
+      .select("id")
+      .eq("id", parsed.data.venueId)
+      .eq("owner_id", user.id)
+      .single();
+    if (!venue) throw new Error("Unauthorized");
+  }
+
+  const { error } = await supabase.from("halls").insert({
+    venue_id: parsed.data.venueId,
+    name: parsed.data.name,
+    capacity: parsed.data.capacity,
+    hall_rent: parsed.data.hallRent,
+    status: parsed.data.status
+  });
+
+  if (error) throw error;
+
+  revalidatePath("/halls");
+}
+
+export async function createMenuPackageAction(formData: FormData) {
+  const parsed = menuPackageSchema.safeParse({
+    venueId: formData.get("venueId"),
+    name: formData.get("name"),
+    pricePerHead: formData.get("pricePerHead"),
+    items: formData.get("items")
+  });
+
+  if (!parsed.success) {
+    revalidatePath("/halls");
+    return;
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("menu_packages").insert({
+    venue_id: parsed.data.venueId,
+    name: parsed.data.name,
+    price_per_head: parsed.data.pricePerHead,
+    items: stringToList(parsed.data.items)
+  });
+
+  if (error) throw error;
+
+  revalidatePath("/halls");
+}
+
+export async function createExtraServiceAction(formData: FormData) {
+  const parsed = extraServiceSchema.safeParse({
+    venueId: formData.get("venueId"),
+    name: formData.get("name"),
+    price: formData.get("price"),
+    pricingModel: formData.get("pricingModel")
+  });
+
+  if (!parsed.success) {
+    revalidatePath("/halls");
+    return;
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("extra_services").insert({
+    venue_id: parsed.data.venueId,
+    name: parsed.data.name,
+    price: parsed.data.price,
+    pricing_model: parsed.data.pricingModel
+  });
+
+  if (error) throw error;
+
+  revalidatePath("/halls");
+}
+
+export async function reviewBookingAction(formData: FormData) {
+  const user = await requireAdminUser();
+  const parsed = bookingReviewSchema.safeParse({
+    bookingId: formData.get("bookingId"),
+    action: formData.get("action"),
+    reason: formData.get("reason") || undefined
+  });
+
+  if (!parsed.success) {
+    revalidatePath("/bookings");
+    return;
+  }
+
+  const supabase = await createClient();
+  
+  // 1. Fetch booking to verify permission
+  const { data: booking, error: fetchError } = await supabase
+    .from("bookings")
+    .select("*, halls!inner(venues!inner(owner_id))")
+    .eq("id", parsed.data.bookingId)
+    .single();
+
+  if (fetchError || !booking) throw new Error("Booking not found");
+
+  // Multi-tenant check (if owner)
+  if (user.role === "owner" && booking.halls.venues.owner_id !== user.id) {
+    throw new Error("Forbidden");
+  }
+
+  const nextStatus = parsed.data.action === "approve" ? "approved" : "rejected";
+
+  // 2. Perform updates
+  const { error: updateError } = await supabase
+    .from("bookings")
+    .update({
+      status: nextStatus,
+      reviewed_by: user.id,
+      review_reason: parsed.data.reason ?? null,
+      reviewed_at: new Date().toISOString()
+    })
+    .eq("id", parsed.data.bookingId);
+
+  if (updateError) throw updateError;
+
+  const slotId = `${booking.hall_id}_${booking.date}_${booking.slot}`;
+
+  if (parsed.data.action === "approve") {
+    const { error: slotError } = await supabase.from("hall_slots").insert({
+      id: slotId,
+      hall_id: booking.hall_id,
+      date: booking.date,
+      slot: booking.slot,
+      booking_id: parsed.data.bookingId,
+      status: "locked"
+    });
+
+    if (slotError) {
+      if (slotError.code === "23505") throw new Error("Slot already locked");
+      throw slotError;
+    }
+  } else {
+    await supabase.from("hall_slots").delete().eq("id", slotId);
+  }
+
+  // 3. Create Notification
+  await supabase.from("notifications").insert({
+    user_id: booking.user_id || user.id, // Fallback if no user_id on booking
+    title: `Booking ${nextStatus}`,
+    body: nextStatus === "approved"
+      ? "Your booking request has been approved by the hall owner."
+      : "Your booking request was rejected. Please choose another slot or hall.",
+    type: "booking"
+  });
+
+  // 4. Audit Log
+  await supabase.from("audit_logs").insert({
+    actor_id: user.id,
+    action: `booking_${nextStatus}`,
+    booking_id: parsed.data.bookingId
+  });
+
+  revalidatePath("/bookings");
+  revalidatePath("/calendar");
+  revalidatePath("/dashboard");
+}
+
+export async function recordManualPaymentAction(formData: FormData) {
+  const user = await requireAdminUser();
+  const parsed = paymentSchema.safeParse({
+    bookingId: formData.get("bookingId"),
+    amount: formData.get("amount"),
+    reference: formData.get("reference")
+  });
+
+  if (!parsed.success) {
+    revalidatePath("/bookings");
+    return;
+  }
+
+  const supabase = await createClient();
+
+  // 1. Fetch booking to verify permission
+  const { data: booking, error: fetchError } = await supabase
+    .from("bookings")
+    .select("*, halls!inner(venues!inner(owner_id))")
+    .eq("id", parsed.data.bookingId)
+    .single();
+
+  if (fetchError || !booking) throw new Error("Booking not found");
+
+  if (user.role === "owner" && booking.halls.venues.owner_id !== user.id) {
+    throw new Error("Forbidden");
+  }
+
+  // 2. Insert Payment
+  const { error: paymentError } = await supabase.from("payments").insert({
+    booking_id: parsed.data.bookingId,
+    amount: parsed.data.amount,
+    method: "manual",
+    status: "paid",
+    reference: parsed.data.reference
+  });
+
+  if (paymentError) throw paymentError;
+
+  // 3. Update Booking
+  await supabase
+    .from("bookings")
+    .update({ payment_status: "paid" })
+    .eq("id", parsed.data.bookingId);
+
+  // 4. Audit Log
+  await supabase.from("audit_logs").insert({
+    actor_id: user.id,
+    action: "manual_payment_recorded",
+    booking_id: parsed.data.bookingId,
+    amount: parsed.data.amount
+  });
+
+  revalidatePath("/bookings");
+  revalidatePath("/dashboard");
+  revalidatePath("/reports");
+}
+
+export async function markNotificationReadAction(formData: FormData) {
+  const user = await requireAdminUser();
+  const notificationId = String(formData.get("notificationId") ?? "");
+
+  if (!notificationId) {
+    revalidatePath("/notifications");
+    return;
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("notifications")
+    .update({ read: true })
+    .eq("id", notificationId)
+    .eq("user_id", user.id); // Security: only update own notifications
+
+  if (error) throw error;
+
+  revalidatePath("/notifications");
+}

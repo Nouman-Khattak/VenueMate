@@ -1,0 +1,140 @@
+export type AdminRole = "owner" | "super_admin";
+export type BookingStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "cancelled"
+  | "completed";
+export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
+export type EventSlot = "lunch" | "dinner";
+export type EventType =
+  | "nikah"
+  | "mehndi"
+  | "barat"
+  | "valima"
+  | "birthday"
+  | "corporate";
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  fullName: string;
+  role: AdminRole;
+  phoneNumber?: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface Venue {
+  id: string;
+  ownerId: string;
+  name: string;
+  city: string;
+  address: string;
+  description: string;
+  coverImage: string;
+  gallery: string[];
+  status: "active" | "inactive" | "archived";
+  createdAt: string;
+}
+
+export interface Hall {
+  id: string;
+  venueId: string;
+  name: string;
+  capacity: number;
+  hallRent: number;
+  status: "active" | "inactive" | "archived";
+  createdAt: string;
+}
+
+export interface MenuPackage {
+  id: string;
+  venueId: string;
+  name: string;
+  pricePerHead: number;
+  items: string[];
+}
+
+export interface ExtraService {
+  id: string;
+  venueId: string;
+  name: string;
+  price: number;
+  pricingModel: "flat" | "per_guest";
+}
+
+export interface Booking {
+  id: string;
+  hallId: string;
+  userId: string;
+  customerName: string;
+  customerPhone: string;
+  eventType: EventType;
+  date: string;
+  slot: EventSlot;
+  guestCount: number;
+  menuPackageId: string;
+  extraServiceIds: string[];
+  totalPrice: number;
+  depositAmount: number;
+  status: BookingStatus;
+  paymentStatus: PaymentStatus;
+  createdAt: string;
+}
+
+export interface HallSlot {
+  id: string;
+  hallId: string;
+  date: string;
+  slot: EventSlot;
+  bookingId: string;
+  status: "locked" | "released";
+}
+
+export interface Payment {
+  id: string;
+  bookingId: string;
+  amount: number;
+  method: "manual" | "jazzcash" | "easypaisa";
+  status: PaymentStatus;
+  reference?: string;
+  createdAt: string;
+}
+
+export interface NotificationItem {
+  id: string;
+  userId: string;
+  title: string;
+  body: string;
+  type: "booking" | "payment" | "reminder" | "system";
+  read: boolean;
+  createdAt: string;
+}
+
+export interface DailyReport {
+  id: string;
+  hallId: string;
+  date: string;
+  bookingsCount: number;
+  revenue: number;
+  utilizationRate: number;
+}
+
+export interface MonthlyReport {
+  id: string;
+  hallId: string;
+  month: string;
+  bookingsCount: number;
+  revenue: number;
+  utilizationRate: number;
+}
+
+export interface DashboardMetrics {
+  totalBookings: number;
+  pendingRequests: number;
+  confirmedRevenue: number;
+  occupancyRate: number;
+  totalVenues: number;
+  totalHalls: number;
+}
