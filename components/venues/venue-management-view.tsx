@@ -391,7 +391,7 @@ function VenueForms({
           <div className="space-y-3">
             <select name="venueId" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required>
               <option value="">Select Venue</option>
-              {venues.map((v: any) => <option key={v.id} value={v.id}>{v.name}</option>)}
+              {venues.map((v: Venue) => <option key={v.id} value={v.id}>{v.name}</option>)}
             </select>
             <input name="name" placeholder="Package name" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
             <input name="pricePerHead" type="number" placeholder="Price per head" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
@@ -411,7 +411,7 @@ function VenueForms({
           <div className="space-y-3">
             <select name="venueId" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required>
               <option value="">Select Venue</option>
-              {venues.map((v: any) => <option key={v.id} value={v.id}>{v.name}</option>)}
+              {venues.map((v: Venue) => <option key={v.id} value={v.id}>{v.name}</option>)}
             </select>
             <input name="name" placeholder="Service name (e.g., DJ)" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
             <input name="price" type="number" placeholder="Price" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
