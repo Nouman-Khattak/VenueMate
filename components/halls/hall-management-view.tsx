@@ -134,8 +134,13 @@ export function HallManagementView({
               <div className="space-y-4">
                 <div className="space-y-1">
                   <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Parent Venue</label>
-                  <select name="venueId" className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" required>
-                    <option value="" disabled selected>Select a building...</option>
+                  <select 
+                    name="venueId" 
+                    defaultValue=""
+                    className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none" 
+                    required
+                  >
+                    <option value="" disabled>Select a building...</option>
                     {venues.map((v) => (<option key={v.id} value={v.id}>{v.name}</option>))}
                   </select>
                 </div>
