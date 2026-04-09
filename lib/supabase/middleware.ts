@@ -23,6 +23,9 @@ export async function updateSession(request: NextRequest) {
             supabaseResponse.cookies.set(name, value, options)
           );
         }
+      },
+      cookieOptions: {
+        name: "sb-admin-auth-token"
       }
     }
   );
