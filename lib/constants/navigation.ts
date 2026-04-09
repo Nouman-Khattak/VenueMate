@@ -6,7 +6,8 @@ import {
   ChartColumnBig,
   LayoutDashboard,
   Settings,
-  Users
+  Users,
+  Utensils
 } from "lucide-react";
 
 export interface NavItem {
@@ -58,6 +59,12 @@ export const navigation: NavItem[] = [
     label: "Notifications",
     roles: ["owner", "super_admin"],
     icon: Bell
+  },
+  {
+    href: "/menu",
+    label: "Menu Management",
+    roles: ["owner", "super_admin"],
+    icon: Utensils
   },
   {
     href: "/settings",

@@ -17,11 +17,24 @@ export const hallSchema = z.object({
   status: z.enum(["active", "inactive", "archived"]).default("active")
 });
 
+export const menuItemSchema = z.object({
+  venueId: z.string().uuid(),
+  categoryId: z.string().uuid(),
+  name: z.string().min(2),
+  description: z.string().optional(),
+  imageUrl: z.string().optional()
+});
+
+export const packageSlotSchema = z.object({
+  categoryId: z.string().uuid(),
+  quantity: z.coerce.number().int().min(1)
+});
+
 export const menuPackageSchema = z.object({
-  venueId: z.string().min(1),
+  venueId: z.string().uuid(),
   name: z.string().min(2),
   pricePerHead: z.coerce.number().positive(),
-  items: z.string().min(3)
+  slots: z.array(packageSlotSchema).optional()
 });
 
 export const extraServiceSchema = z.object({

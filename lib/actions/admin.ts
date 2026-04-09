@@ -225,26 +225,25 @@ export async function createMenuPackageAction(formData: FormData) {
   const parsed = menuPackageSchema.safeParse({
     venueId: formData.get("venueId"),
     name: formData.get("name"),
-    pricePerHead: formData.get("pricePerHead"),
-    items: formData.get("items")
+    pricePerHead: formData.get("pricePerHead")
   });
 
   if (!parsed.success) {
     revalidatePath("/halls");
-    return;
+    return { error: "Validation failed" };
   }
 
   const supabase = await createClient();
   const { error } = await supabase.from("menu_packages").insert({
     venue_id: parsed.data.venueId,
     name: parsed.data.name,
-    price_per_head: parsed.data.pricePerHead,
-    items: stringToList(parsed.data.items)
+    price_per_head: parsed.data.pricePerHead
   });
 
   if (error) throw error;
 
   revalidatePath("/halls");
+  return { success: true };
 }
 
 export async function createExtraServiceAction(formData: FormData) {

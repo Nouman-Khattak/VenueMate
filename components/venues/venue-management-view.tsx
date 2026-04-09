@@ -386,8 +386,11 @@ function VenueForms({
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-1">
         {/* Add Menu Package Form */}
-        <form action={createMenuPackageAction} className="rounded-[2.5rem] border border-border/50 bg-card p-6 shadow-elegant lg:glass-panel">
-          <h3 className="text-sm font-bold text-foreground mb-4 font-playfair">Add Menu (Venue-wide)</h3>
+        <form 
+          action={async (fd) => { await createMenuPackageAction(fd); }} 
+          className="rounded-[2.5rem] border border-border/50 bg-card p-6 shadow-elegant lg:glass-panel"
+        >
+          <h3 className="text-sm font-bold text-foreground mb-4 font-playfair">Add Menu (Quick Save)</h3>
           <div className="space-y-3">
             <select name="venueId" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required>
               <option value="">Select Venue</option>
@@ -395,7 +398,7 @@ function VenueForms({
             </select>
             <input name="name" placeholder="Package name" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
             <input name="pricePerHead" type="number" placeholder="Price per head" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
-            <textarea name="items" placeholder="Items (comma separated)" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none min-h-[80px]" required />
+            <p className="text-[10px] text-muted-foreground px-2 italic">Note: Advanced slot configuration available in Menu Management dashboard.</p>
             <SubmitButton 
               loadingText="Saving..."
               className="rounded-xl bg-primary/10 border border-primary/20 py-3 text-xs font-bold text-primary hover:bg-primary hover:text-white"
@@ -406,7 +409,10 @@ function VenueForms({
         </form>
 
         {/* Add Extra Service Form */}
-        <form action={createExtraServiceAction} className="rounded-[2.5rem] border border-border/50 bg-card p-6 shadow-elegant lg:glass-panel">
+        <form 
+          action={async (fd) => { await createExtraServiceAction(fd); }} 
+          className="rounded-[2.5rem] border border-border/50 bg-card p-6 shadow-elegant lg:glass-panel"
+        >
           <h3 className="text-sm font-bold text-foreground mb-4 font-playfair">Add Extra Service</h3>
           <div className="space-y-3">
             <select name="venueId" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required>

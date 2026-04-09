@@ -48,12 +48,37 @@ export interface Hall {
   createdAt: string;
 }
 
+export interface MenuCategory {
+  id: string;
+  name: string;
+}
+
+export interface MenuItem {
+  id: string;
+  venueId: string;
+  categoryId: string;
+  name: string;
+  description?: string;
+  imageUrl?: string;
+  createdAt: string;
+  category?: MenuCategory;
+}
+
+export interface PackageSlot {
+  id: string;
+  packageId: string;
+  categoryId: string;
+  quantity: number;
+  category?: MenuCategory;
+}
+
 export interface MenuPackage {
   id: string;
   venueId: string;
   name: string;
   pricePerHead: number;
-  items: string[];
+  createdAt: string;
+  slots?: PackageSlot[];
 }
 
 export interface ExtraService {
