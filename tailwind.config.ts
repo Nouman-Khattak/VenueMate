@@ -54,13 +54,15 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)"
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "sans-serif"],
+        sans: ["var(--font-jost)", "sans-serif"],
         mono: ["var(--font-fira-code)", "monospace"],
-        display: ["var(--font-inter)", "sans-serif"]
+        display: ["var(--font-jost)", "sans-serif"],
+        bodoni: ["var(--font-bodoni)", "serif"],
       },
       boxShadow: {
-        soft: "0 18px 45px rgba(15, 118, 110, 0.08)",
-        elegant: "0 8px 30px rgba(0, 0, 0, 0.04)"
+        soft: "0 18px 45px rgba(28, 25, 23, 0.08)",
+        elegant: "0 8px 30px rgba(0, 0, 0, 0.06)",
+        gold: "0 10px 30px rgba(202, 138, 4, 0.15)",
       }
     }
   },

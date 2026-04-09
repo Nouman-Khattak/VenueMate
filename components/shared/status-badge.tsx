@@ -53,12 +53,13 @@ export function StatusBadge({ value }: StatusBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors",
+        "inline-flex items-center gap-2 rounded-full px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em] border transition-all duration-300",
         styles.bg,
-        styles.text
+        styles.text,
+        "border-transparent hover:border-current/20"
       )}
     >
-      <span className={cn("h-1 w-1 rounded-full", styles.dot)} />
+      <span className={cn("h-1.5 w-1.5 rounded-full shadow-sm", styles.dot)} />
       {value}
     </span>
   );

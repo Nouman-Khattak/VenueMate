@@ -11,6 +11,7 @@ import type { AdminUser } from "@/types";
 
 import { Logo } from "@/components/shared/logo";
 import { LogoutButton } from "@/components/layout/logout-button";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 interface AppShellProps {
   user: AdminUser;
@@ -58,7 +59,7 @@ export function AppShell({ user, children }: AppShellProps) {
                 transition={{ type: "spring", damping: 25, stiffness: 200 }}
                 className="fixed inset-y-4 left-4 z-[70] w-[280px] shadow-2xl lg:hidden"
               >
-                <div className="h-full flex flex-col rounded-[2.5rem] border border-white/20 bg-card/90 p-6 backdrop-blur-2xl">
+                <div className="h-full flex flex-col rounded-[2.5rem] border border-white/20 bg-card/90 p-6 backdrop-blur-2xl overflow-hidden shadow-2xl">
                   <div className="flex items-center justify-between">
                     <Logo />
                     <button 
@@ -81,7 +82,7 @@ export function AppShell({ user, children }: AppShellProps) {
             <motion.div 
               initial={{ x: -20, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
-              className="flex h-full flex-col rounded-[2.5rem] border border-border/50 bg-card p-6 shadow-elegant lg:glass-panel"
+              className="flex h-full flex-col rounded-[2.5rem] border border-border/50 bg-card p-6 shadow-elegant lg:glass-panel overflow-hidden"
             >
               <Logo />
               <SidebarContent user={user} pathname={pathname} />
@@ -92,32 +93,34 @@ export function AppShell({ user, children }: AppShellProps) {
         {/* Main Content */}
         <main className="flex-1 p-4 lg:p-6">
           <div className="flex min-h-full flex-col gap-6">
-            <header className="flex flex-col gap-6 rounded-[2.5rem] border border-border/50 bg-card px-8 py-6 shadow-elegant lg:glass-panel md:flex-row md:items-center md:justify-between">
-              <div>
+            <header className="flex flex-col gap-6 rounded-[2.5rem] border border-border/30 bg-card/40 px-10 py-8 shadow-sm lg:glass-panel md:flex-row md:items-center md:justify-between ring-1 ring-white/10">
+              <div className="space-y-1">
                 <motion.div 
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="inline-flex items-center gap-2 rounded-full bg-accent/50 px-3 py-1 border border-primary/10"
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="inline-flex items-center gap-2 rounded-full bg-secondary/10 px-4 py-1.5 border border-secondary/20 shadow-sm"
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
-                    FYP System Active
+                  <div className="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse" />
+                  <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-secondary">
+                    Elite System Active
                   </span>
                 </motion.div>
-                <h1 className="mt-3 font-sans text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                  VenueMate Admin <span className="text-muted-foreground font-light">Management Suite</span>
+                <h1 className="mt-4 font-bodoni text-4xl font-bold tracking-tight text-foreground md:text-4xl">
+                  Management <span className="text-muted-foreground/40 italic font-medium">Suite</span>
                 </h1>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="hidden h-10 w-[1px] bg-border/60 md:block" />
-                <div className="flex items-center gap-3 rounded-2xl bg-muted/30 px-4 py-2 border border-border/40">
-                  <div className="relative">
-                    <BellDot className="h-5 w-5 text-primary" />
-                    <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-destructive border-2 border-background" />
+              <div className="flex items-center gap-5">
+                <ThemeToggle />
+                <div className="hidden h-10 w-[1px] bg-border/40 md:block" />
+                <div className="flex items-center gap-4 rounded-2xl bg-muted/20 px-5 py-3 border border-border/40 transition-all hover:bg-muted/30">
+                  <div className="relative group">
+                    <BellDot className="h-5 w-5 text-secondary transition-transform group-hover:rotate-12" />
+                    <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-secondary border-2 border-background shadow-[0_0_8px_rgba(202,138,4,0.4)]" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-foreground">Real-time status</p>
-                    <p className="text-[10px] font-medium text-muted-foreground">Supabase Sync Active</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-foreground">Cloud Sync</p>
+                    <p className="text-[9px] font-medium tracking-tighter text-muted-foreground/60 uppercase">Operational</p>
                   </div>
                 </div>
               </div>
@@ -141,24 +144,29 @@ export function AppShell({ user, children }: AppShellProps) {
 
 function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string }) {
   return (
-    <div className="flex flex-1 flex-col">
-      {/* User Profile Summary */}
-      <div className="mt-8 rounded-3xl bg-muted/50 p-4 border border-border/40">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
-          Authentication Layer
-        </p>
-        <div className="mt-3">
-          <p className="font-semibold text-sm text-foreground truncate">{user.fullName}</p>
-          <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+    <div className="flex flex-1 flex-col min-h-0 overflow-hidden">
+      {/* User Profile Summary - Compressed */}
+      <div className="mt-4 rounded-3xl bg-muted/20 p-4 border border-border/30 transition-all hover:bg-muted/30">
+        <div className="flex items-center gap-3">
+          <div className="h-8 w-8 shrink-0 rounded-full bg-secondary/10 flex items-center justify-center border border-secondary/20 text-secondary font-bodoni font-bold italic text-sm">
+            {user.fullName[0]}
+          </div>
+          <div className="min-w-0">
+            <p className="font-bold text-xs text-foreground truncate">{user.fullName}</p>
+            <p className="text-[9px] text-muted-foreground/60 truncate font-medium">{user.email}</p>
+          </div>
         </div>
-        <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
-          <div className="h-1 w-1 rounded-full bg-primary animate-pulse" />
-          {user.role.replace("_", " ")}
+        <div className="mt-3 flex items-center justify-between">
+           <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary/10 px-3 py-1 text-[8px] font-bold uppercase tracking-[0.2em] text-secondary border border-secondary/20">
+            <div className="h-1 w-1 rounded-full bg-secondary shadow-[0_0_8px_rgba(202,138,4,0.4)] animate-pulse" />
+            {user.role.replace("_", " ")}
+          </div>
+          <span className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground/30">Verified</span>
         </div>
       </div>
 
       {/* Navigation */}
-      <nav className="mt-6 flex-1 space-y-0.5 overflow-y-auto pr-2 -mr-2">
+      <nav className="mt-4 flex-1 space-y-0.5 overflow-y-auto pr-2 -mr-2 min-h-0 no-scrollbar">
         {navigation
           .filter((item) => item.roles.includes(user.role))
           .map((item) => {
@@ -169,22 +177,23 @@ function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string 
               <Link
                 key={item.href}
                 href={item.href}
-                className="group relative flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all duration-300"
+                className="group relative flex items-center gap-4 rounded-xl px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] transition-all duration-500"
               >
                 {isActive && (
                   <motion.div
                     layoutId="nav-pill"
-                    className="absolute inset-0 z-0 rounded-2xl bg-primary/10 shadow-sm border border-primary/20"
-                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                    className="absolute inset-0 z-0 rounded-2xl bg-secondary shadow-lg shadow-secondary/20"
+                    transition={{ type: "spring", bounce: 0.1, duration: 0.6 }}
                   />
                 )}
                 <Icon 
-                  className={`relative z-10 h-4 w-4 transition-colors duration-300 ${
-                    isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary"
+                  size={16}
+                  className={`relative z-10 transition-all duration-500 ${
+                    isActive ? "text-primary scale-110" : "text-muted-foreground/60 group-hover:text-secondary group-hover:scale-110"
                   }`}
                 />
-                <span className={`relative z-10 transition-colors duration-300 ${
-                  isActive ? "text-foreground font-bold" : "text-muted-foreground group-hover:text-primary font-medium"
+                <span className={`relative z-10 transition-all duration-500 ${
+                  isActive ? "text-primary" : "text-muted-foreground/60 group-hover:text-secondary"
                 }`}>
                   {item.label}
                 </span>

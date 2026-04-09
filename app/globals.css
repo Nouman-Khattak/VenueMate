@@ -4,65 +4,65 @@
 
 @layer base {
   :root {
-    --background: 270 100% 98%;
-    --foreground: 263 67% 15%;
+    --background: 60 9% 98%;
+    --foreground: 24 9.8% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 263 67% 15%;
+    --card-foreground: 24 9.8% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 263 67% 15%;
+    --popover-foreground: 24 9.8% 10%;
 
-    --primary: 262 83% 58%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 24 9.8% 10%; /* Stone 900 */
+    --primary-foreground: 60 9% 98%;
 
-    --secondary: 25 95% 53%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 41 96% 40%; /* Gold */
+    --secondary-foreground: 60 9% 98%;
 
-    --muted: 270 30% 94%;
-    --muted-foreground: 263 20% 45%;
+    --muted: 30 5% 94%;
+    --muted-foreground: 25 5% 45%;
 
-    --accent: 262 80% 95%;
-    --accent-foreground: 262 83% 58%;
+    --accent: 41 96% 96%;
+    --accent-foreground: 41 96% 40%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 262 30% 90%;
-    --input: 262 30% 90%;
-    --ring: 262 83% 58%;
+    --border: 24 5% 90%;
+    --input: 24 5% 90%;
+    --ring: 41 96% 40%;
 
-    --radius: 1.25rem;
+    --radius: 1.5rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --background: 24 9.8% 5%; /* Stone 950 */
+    --foreground: 60 9% 98%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 24 9.8% 7%;
+    --card-foreground: 60 9% 98%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 24 9.8% 7%;
+    --popover-foreground: 60 9% 98%;
 
-    --primary: 174 75% 46%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 60 9% 98%;
+    --primary-foreground: 24 9.8% 10%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 41 96% 45%; /* Gold/Aura */
+    --secondary-foreground: 24 9.8% 5%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 24 5% 15%;
+    --muted-foreground: 24 5% 65%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 24 5% 15%;
+    --accent-foreground: 60 9% 98%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 174 75% 46%;
+    --border: 24 5% 15%;
+    --input: 24 5% 15%;
+    --ring: 41 96% 45%;
   }
 }
 
@@ -77,13 +77,24 @@
 
 @layer utilities {
   .glass-panel {
-    @apply bg-white/70 backdrop-blur-md border border-white/20 dark:bg-slate-900/70 dark:border-white/10;
+    @apply bg-card/60 backdrop-blur-2xl border border-border/40 shadow-sm ring-1 ring-white/10;
   }
   .glass-card {
-    @apply bg-white/50 backdrop-blur-sm shadow-sm border border-white/30 dark:bg-slate-800/50 dark:border-white/5;
+    @apply bg-card/40 backdrop-blur-xl border border-border/20 shadow-sm transition-all duration-500 hover:shadow-xl hover:border-secondary/20;
   }
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }

@@ -303,6 +303,12 @@ export async function reviewBookingAction(formData: FormData) {
 
   const nextStatus = parsed.data.action === "approve" ? "approved" : "rejected";
 
+  // Early exit if already in this state
+  if (booking.status === nextStatus) {
+    revalidatePath("/bookings");
+    return;
+  }
+
   // 2. Perform updates
   const { error: updateError } = await supabase
     .from("bookings")
@@ -319,17 +325,17 @@ export async function reviewBookingAction(formData: FormData) {
   const slotId = `${booking.hall_id}_${booking.date}_${booking.slot}`;
 
   if (parsed.data.action === "approve") {
-    const { error: slotError } = await supabase.from("hall_slots").insert({
+    // Use upsert to stay idempotent if retry happens
+    const { error: slotError } = await supabase.from("hall_slots").upsert({
       id: slotId,
       hall_id: booking.hall_id,
       date: booking.date,
       slot: booking.slot,
       booking_id: parsed.data.bookingId,
       status: "locked"
-    });
+    }, { onConflict: "id" });
 
     if (slotError) {
-      if (slotError.code === "23505") throw new Error("Slot already locked");
       throw slotError;
     }
   } else {

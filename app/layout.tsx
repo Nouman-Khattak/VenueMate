@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import { Karla, Playfair_Display_SC } from "next/font/google";
+import { Jost, Bodoni_Moda } from "next/font/google";
 
 import "./globals.css";
 
-const karla = Karla({
+const jost = Jost({
   subsets: ["latin"],
-  variable: "--font-karla",
+  variable: "--font-jost",
 });
 
-const playfair = Playfair_Display_SC({
+const bodoni = Bodoni_Moda({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-playfair",
+  variable: "--font-bodoni",
 });
 
 export const metadata: Metadata = {
@@ -25,8 +24,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${karla.variable} ${playfair.variable}`}>
-      <body className="antialiased font-sans">{children}</body>
+    <html lang="en" className={`${jost.variable} ${bodoni.variable}`}>
+      <body className="antialiased font-sans bg-background text-foreground transition-colors duration-300">
+        {children}
+      </body>
     </html>
   );
 }

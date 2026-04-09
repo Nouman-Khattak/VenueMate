@@ -97,21 +97,22 @@ export function DashboardOverview({
       </section>
 
       {/* Main Content Grid */}
+      {/* Main Content Grid */}
       <section className="grid gap-8 xl:grid-cols-3">
         {/* Upcoming Requests Table-like View */}
-        <article className="rounded-[2.5rem] border border-border/50 bg-card p-8 shadow-elegant lg:glass-panel xl:col-span-2">
-          <div className="mb-8 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <History size={20} />
+        <article className="rounded-[2.5rem] border border-border/30 bg-card p-10 shadow-sm lg:glass-panel xl:col-span-2 ring-1 ring-white/10">
+          <div className="mb-10 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary/10 text-secondary shadow-inner border border-secondary/20">
+                <History size={22} />
               </div>
               <div>
-                <h2 className="text-2xl font-bold tracking-tight text-foreground font-playfair">Upcoming Schedule</h2>
-                <p className="text-xs font-medium text-muted-foreground">Recent bookings and event requests</p>
+                <h2 className="text-2xl font-bold tracking-tight text-foreground font-bodoni italic">Upcoming Schedule</h2>
+                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/30">Recent bookings and event requests</p>
               </div>
             </div>
-            <button className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/30 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground transition hover:bg-muted hover:text-primary">
-              View All <ArrowUpRight size={14} />
+            <button className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/20 px-6 py-3 text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground transition-all hover:bg-secondary hover:text-primary hover:border-secondary shadow-sm">
+              View All <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
           </div>
 
@@ -124,24 +125,24 @@ export function DashboardOverview({
                   <motion.div
                     key={booking.id}
                     variants={item}
-                    className="group flex flex-col gap-4 rounded-3xl border border-border/40 bg-muted/10 p-5 transition-all duration-300 hover:bg-muted/20 hover:border-primary/20 md:flex-row md:items-center md:justify-between"
+                    className="group flex flex-col gap-5 rounded-[2rem] border border-border/20 bg-muted/5 p-6 transition-all duration-500 hover:bg-background hover:shadow-xl hover:border-secondary/20 md:flex-row md:items-center md:justify-between"
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-background border border-border/50 font-bold text-muted-foreground transition-all group-hover:bg-primary/10 group-hover:text-primary group-hover:border-primary/20">
+                    <div className="flex items-center gap-5">
+                      <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-muted/30 border border-border/20 font-bodoni text-xl italic font-bold text-muted-foreground/30 transition-all duration-500 group-hover:bg-secondary/10 group-hover:text-secondary group-hover:border-secondary/20">
                         {idx + 1}
                       </div>
                       <div>
-                        <p className="font-bold text-foreground transition-colors group-hover:text-primary">
+                        <p className="text-lg font-bold text-foreground transition-colors group-hover:text-secondary">
                           {booking.customerName}
                         </p>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-muted-foreground">
-                          <span className="text-primary/70">{hall?.name || "Unknown Hall"}</span>
-                          <span className="text-muted-foreground/30">•</span>
-                          <span className="text-muted-foreground/60">{venues.find(v => v.id === hall?.venueId)?.name || "External Venue"}</span>
-                          <span className="text-muted-foreground/30">•</span>
-                          <span>{booking.eventType}</span>
-                          <span className="text-muted-foreground/30">•</span>
-                          <span>{formatDate(booking.date)}</span>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium tracking-wide text-muted-foreground/60">
+                          <span className="text-secondary/80 font-bold tracking-tight">{hall?.name || "Unknown Hall"}</span>
+                          <span className="text-muted-foreground/20 text-lg">•</span>
+                          <span className="hover:text-foreground transition-colors cursor-default">{venues.find(v => v.id === hall?.venueId)?.name || "External Venue"}</span>
+                          <span className="text-muted-foreground/20 text-lg">•</span>
+                          <span className="font-bold uppercase tracking-tighter bg-muted/30 px-2 py-0.5 rounded text-[10px]">{booking.eventType}</span>
+                          <span className="text-muted-foreground/20 text-lg">•</span>
+                          <span className="italic">{formatDate(booking.date)}</span>
                         </div>
                       </div>
                     </div>
@@ -152,65 +153,65 @@ export function DashboardOverview({
                 );
               })
             ) : (
-              <div className="py-12 text-center">
-                <p className="text-sm font-medium text-muted-foreground">No upcoming requests found.</p>
+              <div className="py-16 text-center">
+                <p className="font-bodoni text-xl italic text-muted-foreground/30 tracking-widest uppercase">No upcoming requests found.</p>
               </div>
             )}
           </div>
         </article>
 
         {/* Real-time Activity Hub */}
-        <article className="rounded-[2.5rem] border border-border/50 bg-card p-8 shadow-elegant lg:glass-panel">
-          <div className="mb-8 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <Activity size={20} />
+        <article className="rounded-[2.5rem] border border-border/30 bg-card p-10 shadow-sm lg:glass-panel ring-1 ring-white/10">
+          <div className="mb-10 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary/10 text-secondary shadow-inner border border-secondary/20">
+                <Activity size={22} />
               </div>
               <div>
-                <h2 className="text-2xl font-bold tracking-tight text-foreground font-playfair">Live Pulse</h2>
-                <p className="text-xs font-medium text-muted-foreground">System updates and alerts</p>
+                <h2 className="text-2xl font-bold tracking-tight text-foreground font-bodoni italic">Live Pulse</h2>
+                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/30">System updates and alerts</p>
               </div>
             </div>
-            <div className="flex h-2 w-2 rounded-full bg-primary animate-pulse" title="Connected to Supabase" />
+            <div className="flex h-2.5 w-2.5 rounded-full bg-secondary shadow-[0_0_15px_rgba(202,138,4,0.6)] animate-pulse" title="Connected to Supabase" />
           </div>
 
-          <div className="space-y-6 relative">
+          <div className="space-y-8 relative">
             {/* Timeline Line */}
-            <div className="absolute left-[19px] top-2 bottom-4 w-[2px] bg-border/40" />
+            <div className="absolute left-[23px] top-2 bottom-6 w-[2px] bg-gradient-to-b from-secondary/40 via-border/20 to-transparent" />
 
             {notifications.length > 0 ? (
               notifications.slice(0, 5).map((notif) => (
                 <motion.div
                   key={notif.id}
                   variants={item}
-                  className="relative pl-10 group"
+                  className="relative pl-14 group"
                 >
-                  <div className={`absolute left-0 top-1.5 h-10 w-10 flex items-center justify-center rounded-full border-2 border-background transition-all duration-300 group-hover:scale-110 ${
-                    notif.read ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary border-primary/20"
+                  <div className={`absolute left-0 top-1 h-[46px] w-[46px] flex items-center justify-center rounded-full border-2 border-background transition-all duration-500 group-hover:scale-110 group-hover:shadow-lg ${
+                    notif.read ? "bg-muted text-muted-foreground/40" : "bg-card text-secondary border-secondary/20 shadow-sm"
                   }`}>
-                    <div className={`h-2 w-2 rounded-full ${notif.read ? "bg-muted-foreground/40" : "bg-primary"}`} />
+                    <div className={`h-2.5 w-2.5 rounded-full ${notif.read ? "bg-muted-foreground/20" : "bg-secondary shadow-[0_0_8px_rgba(202,138,4,0.4)]"}`} />
                   </div>
                   
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                    <p className={`text-sm font-bold transition-colors ${
-                      notif.read ? "text-muted-foreground" : "text-foreground group-hover:text-primary"
-                    }`}>
-                      {notif.title}
-                    </p>
-                    <span className="text-[10px] font-medium text-muted-foreground/50 whitespace-nowrap">
-                      Just now
-                    </span>
+                  <div className="space-y-1.5 transition-transform duration-500 group-hover:translate-x-1">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <p className={`text-sm font-bold transition-colors ${
+                        notif.read ? "text-muted-foreground/60" : "text-foreground group-hover:text-secondary"
+                      }`}>
+                        {notif.title}
+                      </p>
+                      <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/30 whitespace-nowrap">
+                        Just now
+                      </span>
                     </div>
-                    <p className="text-xs font-medium leading-relaxed text-muted-foreground/70">
+                    <p className="text-[11px] font-medium leading-relaxed text-muted-foreground/50 group-hover:text-muted-foreground transition-colors duration-500">
                       {notif.body}
                     </p>
                   </div>
                 </motion.div>
               ))
             ) : (
-              <div className="py-12 text-center">
-                <p className="text-sm font-medium text-muted-foreground">All systems operational.</p>
+              <div className="py-16 text-center">
+                <p className="font-bodoni text-sm italic tracking-widest uppercase text-muted-foreground/20">All systems operational.</p>
               </div>
             )}
           </div>
