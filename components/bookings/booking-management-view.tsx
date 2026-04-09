@@ -11,7 +11,8 @@ import {
   History,
   Info,
   CreditCard,
-  MessageSquareQuote
+  MessageSquareQuote,
+  Utensils
 } from "lucide-react";
 
 import { recordManualPaymentAction, reviewBookingAction } from "@/lib/actions/admin";
@@ -105,6 +106,48 @@ export function BookingManagementView({
                     <p className="mt-1 text-[9px] font-medium text-muted-foreground/40 uppercase tracking-widest">{spec.subValue}</p>
                   </div>
                 ))}
+              </div>
+              
+              {/* Menu Selection - New Section */}
+              <div className="rounded-[2rem] border border-border/30 bg-secondary/5 p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary/20 text-secondary border border-secondary/20">
+                      <Utensils size={20} />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-secondary/60">Culinary Selection</p>
+                      <h4 className="font-bodoni text-xl font-bold text-foreground">
+                        {booking.menuPackage?.name || "Custom/Manual Selection"}
+                      </h4>
+                    </div>
+                  </div>
+                  {booking.menuPackage && (
+                    <div className="text-right">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Rate</p>
+                      <p className="font-bold text-foreground">{formatCurrency(booking.menuPackage.pricePerHead)} / head</p>
+                    </div>
+                  )}
+                </div>
+
+                {booking.items && booking.items.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {booking.items.map((item) => (
+                      <div 
+                        key={item.id} 
+                        className="flex items-center gap-2 rounded-full border border-border/40 bg-background px-3 py-1.5 shadow-sm"
+                      >
+                        <div className="h-1.5 w-1.5 rounded-full bg-secondary" />
+                        <span className="text-[11px] font-bold text-foreground/80">{item.menuItem?.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 rounded-2xl bg-muted/20 p-4 border border-dashed border-border/60">
+                    <Info size={14} className="text-muted-foreground/40" />
+                    <p className="text-[10px] font-medium text-muted-foreground/60 uppercase tracking-widest">No specific dishes recorded for this booking</p>
+                  </div>
+                )}
               </div>
 
               {/* Customer Contact - Simplified */}

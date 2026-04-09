@@ -123,7 +123,10 @@ export async function getExtraServices(user: AdminUser): Promise<ExtraService[]>
 
 export async function getBookings(user: AdminUser): Promise<Booking[]> {
   const supabase = await createClient();
-  let query = supabase.from("bookings").select("*, halls!inner(venues!inner(owner_id))").order("date", { ascending: true });
+  let query = supabase
+    .from("bookings")
+    .select("*, halls!inner(venues!inner(owner_id)), menu_packages(*), booking_menu_selections(*, menu_items(*))")
+    .order("date", { ascending: true });
 
   if (user.role === "owner") {
     query = query.eq("halls.venues.owner_id", user.id);
@@ -132,7 +135,7 @@ export async function getBookings(user: AdminUser): Promise<Booking[]> {
   const { data, error } = await query;
   if (error) throw error;
 
-  return (data || []).map((row) => ({
+  return (data || []).map((row: any) => ({
     id: row.id,
     hallId: row.hall_id,
     userId: row.user_id,
@@ -144,6 +147,22 @@ export async function getBookings(user: AdminUser): Promise<Booking[]> {
     guestCount: row.guest_count,
     totalPrice: row.total_price,
     depositAmount: row.deposit_amount,
+    menuPackageId: row.menu_package_id,
+    menuPackage: row.menu_packages ? {
+      id: row.menu_packages.id,
+      name: row.menu_packages.name,
+      pricePerHead: row.menu_packages.price_per_head
+    } : undefined,
+    items: row.booking_menu_selections?.map((sel: any) => ({
+      id: sel.id,
+      bookingId: sel.booking_id,
+      menuItemId: sel.menu_item_id,
+      menuItem: sel.menu_items ? {
+        id: sel.menu_items.id,
+        name: sel.menu_items.name,
+        categoryId: sel.menu_items.category_id
+      } : undefined
+    })),
     status: row.status,
     paymentStatus: row.payment_status,
     createdAt: row.created_at

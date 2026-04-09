@@ -89,6 +89,13 @@ export interface ExtraService {
   pricingModel: "flat" | "per_guest";
 }
 
+export interface BookingMenuSelection {
+  id: string;
+  bookingId: string;
+  menuItemId: string;
+  menuItem?: MenuItem;
+}
+
 export interface Booking {
   id: string;
   hallId: string;
@@ -100,6 +107,8 @@ export interface Booking {
   slot: EventSlot;
   guestCount: number;
   menuPackageId: string;
+  menuPackage?: MenuPackage;
+  items?: BookingMenuSelection[];
   extraServiceIds: string[];
   totalPrice: number;
   depositAmount: number;
