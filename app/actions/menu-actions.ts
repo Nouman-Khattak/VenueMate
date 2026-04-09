@@ -19,15 +19,13 @@ export async function createMenuItemAction(formData: FormData) {
     const categoryId = formData.get("categoryId") as string;
     const name = formData.get("name") as string;
     const description = formData.get("description") as string;
-    // Note: Image upload logic can be added later if needed, currently using string/null
-    const imageUrl = formData.get("imageUrl") as string;
+    const rawImage = formData.get("dishImage");
 
     const parsed = menuItemSchema.safeParse({
       venueId,
       categoryId,
       name,
       description: description || undefined,
-      imageUrl: imageUrl || undefined,
     });
 
     if (!parsed.success) {
@@ -46,12 +44,49 @@ export async function createMenuItemAction(formData: FormData) {
       return { error: "Unauthorized" };
     }
 
+    let imageUrl = "";
+
+    // Handle Image Upload
+    if (rawImage instanceof File && rawImage.size > 0) {
+      const file = rawImage;
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+      const filePath = `${venueId}/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("dishes")
+        .upload(filePath, file);
+
+      // If "dishes" bucket doesn't exist, try "venues" as fallback
+      if (uploadError) {
+        if (uploadError.message.includes("not found")) {
+           const { error: venueBucketError } = await supabase.storage
+            .from("venues")
+            .upload(filePath, file);
+           
+           if (venueBucketError) throw venueBucketError;
+           
+           const { data: { publicUrl } } = supabase.storage
+            .from("venues")
+            .getPublicUrl(filePath);
+           imageUrl = publicUrl;
+        } else {
+          throw uploadError;
+        }
+      } else {
+        const { data: { publicUrl } } = supabase.storage
+          .from("dishes")
+          .getPublicUrl(filePath);
+        imageUrl = publicUrl;
+      }
+    }
+
     const { error } = await supabase.from("menu_items").insert({
       venue_id: venueId,
       category_id: categoryId,
       name: parsed.data.name,
       description: parsed.data.description,
-      image_url: parsed.data.imageUrl,
+      image_url: imageUrl || null,
     });
 
     if (error) throw error;
@@ -73,7 +108,7 @@ export async function updateMenuItemAction(formData: FormData) {
     const categoryId = formData.get("categoryId") as string;
     const name = formData.get("name") as string;
     const description = formData.get("description") as string;
-    const imageUrl = formData.get("imageUrl") as string;
+    const rawImage = formData.get("dishImage");
 
     if (!id) return { error: "Item ID is required" };
 
@@ -82,7 +117,6 @@ export async function updateMenuItemAction(formData: FormData) {
       categoryId,
       name,
       description: description || undefined,
-      imageUrl: imageUrl || undefined,
     });
 
     if (!parsed.success) {
@@ -92,7 +126,7 @@ export async function updateMenuItemAction(formData: FormData) {
     // Security: Join with venues to check ownership
     const { data: item } = await supabase
       .from("menu_items")
-      .select("id, venue_id, venues!inner(owner_id)")
+      .select("id, venue_id, image_url, venues!inner(owner_id)")
       .eq("id", id)
       .single();
 
@@ -104,13 +138,50 @@ export async function updateMenuItemAction(formData: FormData) {
       return { error: "Unauthorized" };
     }
 
+    let imageUrl = item.image_url;
+
+    // Handle Optional Image Upload
+    if (rawImage instanceof File && rawImage.size > 0) {
+      const file = rawImage;
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+      const filePath = `${item.venue_id}/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("dishes")
+        .upload(filePath, file);
+
+      // Fallback same as create
+      if (uploadError) {
+        if (uploadError.message.includes("not found")) {
+           const { error: venueBucketError } = await supabase.storage
+            .from("venues")
+            .upload(filePath, file);
+           
+           if (venueBucketError) throw venueBucketError;
+           
+           const { data: { publicUrl } } = supabase.storage
+            .from("venues")
+            .getPublicUrl(filePath);
+           imageUrl = publicUrl;
+        } else {
+          throw uploadError;
+        }
+      } else {
+        const { data: { publicUrl } } = supabase.storage
+          .from("dishes")
+          .getPublicUrl(filePath);
+        imageUrl = publicUrl;
+      }
+    }
+
     const { error } = await supabase
       .from("menu_items")
       .update({
         category_id: categoryId,
         name: parsed.data.name,
         description: parsed.data.description,
-        image_url: parsed.data.imageUrl,
+        image_url: imageUrl,
         updated_at: new Date().toISOString(),
       })
       .eq("id", id);

@@ -289,6 +289,8 @@ function PackageCard({ pkg, onEdit }: { pkg: MenuPackage; onEdit: () => void }) 
 }
 
 function DishModal({ onClose, categories, venueId, editingItem }: any) {
+  const [imagePreview, setImagePreview] = useState<string | null>(editingItem?.imageUrl || null);
+
   async function handleSubmit(formData: FormData) {
     const result = editingItem 
       ? await updateMenuItemAction(formData)
@@ -298,36 +300,78 @@ function DishModal({ onClose, categories, venueId, editingItem }: any) {
     else alert(result.error);
   }
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      setImagePreview(url);
+    }
+  };
+
   return (
     <ModalLayout title={editingItem ? "Edit Dish" : "Add New Dish"} onClose={onClose}>
       <form action={handleSubmit} className="space-y-5">
         <input type="hidden" name="venueId" value={venueId} />
         {editingItem && <input type="hidden" name="id" value={editingItem.id} />}
         
-        <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Dish Name</label>
-          <input 
-            name="name" 
-            defaultValue={editingItem?.name}
-            placeholder="e.g. Special Chicken Karahi" 
-            className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3.5 text-sm outline-none focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all" 
-            required
-          />
-        </div>
+        <div className="flex gap-5">
+          {/* Image Upload Area */}
+          <div className="relative group flex-shrink-0">
+            <div className="h-32 w-32 rounded-3xl border-2 border-dashed border-border/40 bg-muted/20 flex flex-col items-center justify-center overflow-hidden transition-all group-hover:bg-muted/30 group-hover:border-primary/30">
+              {imagePreview ? (
+                <img src={imagePreview} alt="Preview" className="h-full w-full object-cover" />
+              ) : (
+                <>
+                  <ImageIcon size={24} className="text-muted-foreground/50 mb-2" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Upload</span>
+                </>
+              )}
+            </div>
+            <input 
+              type="file" 
+              name="dishImage"
+              accept="image/*"
+              onChange={handleImageChange}
+              className="absolute inset-0 opacity-0 cursor-pointer"
+            />
+            {imagePreview && (
+              <button 
+                type="button"
+                onClick={() => setImagePreview(null)}
+                className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-destructive text-white flex items-center justify-center shadow-lg transition-transform hover:scale-110"
+              >
+                <X size={12} />
+              </button>
+            )}
+          </div>
 
-        <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Category</label>
-          <select 
-            name="categoryId" 
-            defaultValue={editingItem?.categoryId}
-            className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3.5 text-sm outline-none focus:bg-background h-[54px]" 
-            required
-          >
-            <option value="">Select Category</option>
-            {categories.map((c: MenuCategory) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
+          <div className="flex-1 space-y-4">
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Dish Name</label>
+              <input 
+                name="name" 
+                defaultValue={editingItem?.name}
+                placeholder="e.g. Special Chicken Karahi" 
+                className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm outline-none focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all font-semibold" 
+                required
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Category</label>
+              <select 
+                name="categoryId" 
+                defaultValue={editingItem?.categoryId}
+                className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm outline-none focus:bg-background transition-all font-medium" 
+                required
+              >
+                <option value="">Select Category</option>
+                {categories.map((c: MenuCategory) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
         </div>
 
         <div className="space-y-1">
@@ -337,16 +381,6 @@ function DishModal({ onClose, categories, venueId, editingItem }: any) {
             defaultValue={editingItem?.description}
             rows={3}
             placeholder="Ingredients or details..." 
-            className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3.5 text-sm outline-none focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all" 
-          />
-        </div>
-
-        <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 ml-1">Image URL (Optional)</label>
-          <input 
-            name="imageUrl" 
-            defaultValue={editingItem?.imageUrl}
-            placeholder="https://..." 
             className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3.5 text-sm outline-none focus:bg-background focus:ring-2 focus:ring-primary/20 transition-all" 
           />
         </div>
