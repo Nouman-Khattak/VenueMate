@@ -187,6 +187,8 @@ export async function getPayments(user: AdminUser): Promise<Payment[]> {
     method: row.method,
     status: row.status,
     reference: row.reference,
+    receiptUrl: row.receipt_url,
+    paymentNote: row.payment_note,
     createdAt: row.created_at
   })) as Payment[];
 }

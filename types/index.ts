@@ -5,7 +5,7 @@ export type BookingStatus =
   | "rejected"
   | "cancelled"
   | "completed";
-export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
+export type PaymentStatus = "pending" | "paid" | "failed" | "refunded" | "pending_verification" | "verified" | "rejected";
 export type EventSlot = "lunch" | "dinner";
 export type EventType =
   | "nikah"
@@ -133,6 +133,8 @@ export interface Payment {
   method: "manual" | "jazzcash" | "easypaisa";
   status: PaymentStatus;
   reference?: string;
+  receiptUrl?: string;
+  paymentNote?: string;
   createdAt: string;
 }
 

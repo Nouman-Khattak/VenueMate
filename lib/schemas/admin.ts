@@ -55,3 +55,10 @@ export const paymentSchema = z.object({
   amount: z.coerce.number().positive(),
   reference: z.string().min(3)
 });
+
+export const paymentVerificationSchema = z.object({
+  paymentId: z.string().uuid(),
+  bookingId: z.string().uuid(),
+  action: z.enum(["verify", "reject"]),
+  note: z.string().max(250).optional()
+});

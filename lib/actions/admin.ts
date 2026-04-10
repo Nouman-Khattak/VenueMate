@@ -10,6 +10,7 @@ import {
   hallSchema,
   menuPackageSchema,
   paymentSchema,
+  paymentVerificationSchema,
   venueSchema
 } from "@/lib/schemas/admin";
 
@@ -441,4 +442,68 @@ export async function markNotificationReadAction(formData: FormData) {
   if (error) throw error;
 
   revalidatePath("/notifications");
+}
+
+export async function verifyPaymentSubmissionAction(formData: FormData) {
+  const user = await requireAdminUser();
+  const parsed = paymentVerificationSchema.safeParse({
+    paymentId: formData.get("paymentId"),
+    bookingId: formData.get("bookingId"),
+    action: formData.get("action"),
+    note: formData.get("note") || undefined
+  });
+
+  if (!parsed.success) {
+    revalidatePath("/bookings");
+    return { error: "Validation failed" };
+  }
+
+  const supabase = await createClient();
+
+  // 1. Permission check (Owner of venue associated with this booking)
+  const { data: booking, error: fetchError } = await supabase
+    .from("bookings")
+    .select("*, halls!inner(venues!inner(owner_id))")
+    .eq("id", parsed.data.bookingId)
+    .single();
+
+  if (fetchError || !booking) throw new Error("Booking not found");
+
+  if (user.role === "owner" && booking.halls.venues.owner_id !== user.id) {
+    throw new Error("Forbidden");
+  }
+
+  const isVerified = parsed.data.action === "verify";
+  const nextPaymentStatus = isVerified ? "paid" : "unpaid"; // Reset to unpaid if rejected so they can re-upload
+  const paymentFinalStatus = isVerified ? "verified" : "rejected";
+
+  // 2. Update Payment
+  const { error: paymentError } = await supabase
+    .from("payments")
+    .update({ 
+      status: paymentFinalStatus,
+      payment_note: parsed.data.note ? `Admin Note: ${parsed.data.note}` : undefined
+    })
+    .eq("id", parsed.data.paymentId);
+
+  if (paymentError) throw paymentError;
+
+  // 3. Update Booking Payment Status
+  if (isVerified) {
+    await supabase
+      .from("bookings")
+      .update({ payment_status: nextPaymentStatus })
+      .eq("id", parsed.data.bookingId);
+  }
+
+  // 4. Audit Log
+  await supabase.from("audit_logs").insert({
+    actor_id: user.id,
+    action: `payment_${paymentFinalStatus}`,
+    booking_id: parsed.data.bookingId
+  });
+
+  revalidatePath("/bookings");
+  revalidatePath("/dashboard");
+  return { success: true };
 }

@@ -12,10 +12,12 @@ import {
   Info,
   CreditCard,
   MessageSquareQuote,
-  Utensils
+  Utensils,
+  ExternalLink,
+  Eye
 } from "lucide-react";
 
-import { recordManualPaymentAction, reviewBookingAction } from "@/lib/actions/admin";
+import { recordManualPaymentAction, reviewBookingAction, verifyPaymentSubmissionAction } from "@/lib/actions/admin";
 import { formatCurrency, formatDate } from "@/lib/utils/format";
 import type { Booking, Hall, Payment } from "@/types";
 
@@ -292,35 +294,113 @@ function BookingActionCenter({ booking, bookingPayments }: { booking: Booking, b
               exit={{ opacity: 0, y: -10 }}
               className="h-full"
             >
-              <form action={recordManualPaymentAction} className="h-full flex flex-col space-y-4 rounded-3xl border border-border/40 bg-muted/10 p-6">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">Finance Ledger</h3>
-                </div>
-                <input type="hidden" name="bookingId" value={booking.id} />
-                <div className="grid gap-3">
-                  <div className="space-y-1.5">
-                    <label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40 px-1">Amount Recieved</label>
-                    <input
-                      name="amount"
-                      type="number"
-                      defaultValue={booking.depositAmount}
-                      className="w-full rounded-2xl border border-border/50 bg-background px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500/20 outline-none"
-                    />
+              {bookingPayments.find(p => p.status === 'pending_verification') ? (
+                // VERIFICATION UI
+                (() => {
+                  const pendingPayment = bookingPayments.find(p => p.status === 'pending_verification')!;
+                  return (
+                    <form action={verifyPaymentSubmissionAction} className="h-full flex flex-col space-y-4 rounded-3xl border border-secondary/30 bg-secondary/5 p-6 shadow-elegant-sm">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <div className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse" />
+                          <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">Verification Queue</h3>
+                        </div>
+                        <span className="text-[10px] font-black uppercase text-cyan-600 bg-cyan-50 px-2 py-0.5 rounded-full">New Submission</span>
+                      </div>
+                      
+                      <input type="hidden" name="paymentId" value={pendingPayment.id} />
+                      <input type="hidden" name="bookingId" value={booking.id} />
+
+                      <div className="space-y-4 flex-1">
+                        <div className="group relative rounded-2xl overflow-hidden border border-border/40 aspect-video bg-muted/20">
+                          {pendingPayment.receiptUrl ? (
+                            <>
+                              <img src={pendingPayment.receiptUrl} alt="Receipt" className="w-full h-full object-cover grayscale-[0.5] group-hover:grayscale-0 transition-all duration-500" />
+                              <a 
+                                href={pendingPayment.receiptUrl} 
+                                target="_blank" 
+                                rel="noreferrer" 
+                                className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-bold text-xs"
+                              >
+                                <Eye size={16} /> View Full Receipt
+                              </a>
+                            </>
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-muted-foreground/40 italic text-[10px]">No image proof attached</div>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                           <div className="bg-background rounded-xl p-3 border border-border/40">
+                              <p className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground/40 mb-1">Claimed TID</p>
+                              <p className="font-mono text-xs font-bold text-foreground truncate">{pendingPayment.reference}</p>
+                           </div>
+                           <div className="bg-background rounded-xl p-3 border border-border/40">
+                              <p className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground/40 mb-1">User Note</p>
+                              <p className="text-[10px] font-medium text-muted-foreground truncate">{pendingPayment.paymentNote ?? "No note"}</p>
+                           </div>
+                        </div>
+
+                        <input 
+                          name="note" 
+                          placeholder="Feedback for client (if rejecting)..." 
+                          className="w-full rounded-xl border border-border/50 bg-background px-4 py-2.5 text-xs focus:ring-2 focus:ring-secondary/20 outline-none"
+                        />
+                      </div>
+
+                      <div className="flex gap-3 pt-4 border-t border-border/20">
+                        <button 
+                          type="submit" 
+                          name="action" 
+                          value="verify"
+                          className="flex-1 rounded-xl bg-secondary px-4 py-3 text-[10px] font-black uppercase tracking-widest text-primary shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                        >
+                          Confirm & Approve
+                        </button>
+                        <button 
+                          type="submit" 
+                          name="action" 
+                          value="reject"
+                          className="flex-1 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-[10px] font-black uppercase tracking-widest text-destructive transition-all hover:bg-destructive hover:text-white"
+                        >
+                          Reject Proof
+                        </button>
+                      </div>
+                    </form>
+                  );
+                })()
+              ) : (
+                // STANDARD MANUAL PAYMENT FORM
+                <form action={recordManualPaymentAction} className="h-full flex flex-col space-y-4 rounded-3xl border border-border/40 bg-muted/10 p-6">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">Finance Ledger</h3>
                   </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40 px-1">Reference Code</label>
-                    <input
-                      name="reference"
-                      placeholder="Receipt Ref#"
-                      className="w-full rounded-2xl border border-border/50 bg-background px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500/20 outline-none"
-                    />
+                  <input type="hidden" name="bookingId" value={booking.id} />
+                  <div className="grid gap-3">
+                    <div className="space-y-1.5">
+                      <label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40 px-1">Amount Recieved</label>
+                      <input
+                        name="amount"
+                        type="number"
+                        defaultValue={booking.depositAmount}
+                        className="w-full rounded-2xl border border-border/50 bg-background px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500/20 outline-none"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40 px-1">Reference Code</label>
+                      <input
+                        name="reference"
+                        placeholder="Receipt Ref#"
+                        className="w-full rounded-2xl border border-border/50 bg-background px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500/20 outline-none"
+                      />
+                    </div>
                   </div>
-                </div>
-                <button type="submit" className="mt-auto w-full rounded-2xl bg-emerald-600 px-4 py-3 text-xs font-bold uppercase tracking-widest text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]">
-                  Verify & Pay
-                </button>
-              </form>
+                  <button type="submit" className="mt-auto w-full rounded-2xl bg-emerald-600 px-4 py-3 text-xs font-bold uppercase tracking-widest text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]">
+                    Record Manual Payment
+                  </button>
+                </form>
+              )}
             </motion.div>
           )}
 
