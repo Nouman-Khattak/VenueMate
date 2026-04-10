@@ -106,7 +106,7 @@ export function AppShell({ user, children }: AppShellProps) {
                   </span>
                 </motion.div>
                 <h1 className="mt-4 font-bodoni text-4xl font-bold tracking-tight text-foreground md:text-4xl">
-                  Management <span className="text-muted-foreground/40 italic font-medium">Suite</span>
+                  Management <span className="text-muted-foreground/80 italic font-medium">Suite</span>
                 </h1>
               </div>
 
@@ -120,7 +120,7 @@ export function AppShell({ user, children }: AppShellProps) {
                   </div>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-foreground">Cloud Sync</p>
-                    <p className="text-[9px] font-medium tracking-tighter text-muted-foreground/60 uppercase">Operational</p>
+                    <p className="text-[9px] font-bold tracking-tighter text-muted-foreground/80 uppercase">Operational</p>
                   </div>
                 </div>
               </div>
@@ -153,7 +153,7 @@ function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string 
           </div>
           <div className="min-w-0">
             <p className="font-bold text-xs text-foreground truncate">{user.fullName}</p>
-            <p className="text-[9px] text-muted-foreground/60 truncate font-medium">{user.email}</p>
+            <p className="text-[9px] text-muted-foreground/80 truncate font-bold">{user.email}</p>
           </div>
         </div>
         <div className="mt-3 flex items-center justify-between">
@@ -161,7 +161,7 @@ function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string 
             <div className="h-1 w-1 rounded-full bg-secondary shadow-[0_0_8px_rgba(202,138,4,0.4)] animate-pulse" />
             {user.role.replace("_", " ")}
           </div>
-          <span className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground/30">Verified</span>
+          <span className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground/60">Verified</span>
         </div>
       </div>
 
@@ -189,11 +189,11 @@ function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string 
                 <Icon 
                   size={16}
                   className={`relative z-10 transition-all duration-500 ${
-                    isActive ? "text-primary scale-110" : "text-muted-foreground/60 group-hover:text-secondary group-hover:scale-110"
+                    isActive ? "text-primary scale-110" : "text-muted-foreground/80 group-hover:text-secondary group-hover:scale-110"
                   }`}
                 />
                 <span className={`relative z-10 transition-all duration-500 ${
-                  isActive ? "text-primary" : "text-muted-foreground/60 group-hover:text-secondary"
+                  isActive ? "text-primary" : "text-muted-foreground/80 group-hover:text-secondary"
                 }`}>
                   {item.label}
                 </span>

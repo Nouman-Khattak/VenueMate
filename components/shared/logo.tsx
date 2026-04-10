@@ -11,7 +11,7 @@ export function Logo() {
         <span className="text-xl font-bold tracking-tight text-foreground leading-none font-bodoni italic">
           VenueMate<span className="text-secondary not-italic">.</span>
         </span>
-        <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-muted-foreground/40 mt-1 transition-colors group-hover:text-secondary/50">
+        <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-muted-foreground/80 mt-1 transition-colors group-hover:text-secondary">
           Elite Concierge
         </span>
       </div>

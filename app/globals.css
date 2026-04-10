@@ -19,8 +19,8 @@
     --secondary: 41 96% 40%; /* Gold */
     --secondary-foreground: 60 9% 98%;
 
-    --muted: 30 5% 94%;
-    --muted-foreground: 25 5% 45%;
+    --muted: 30 5% 92%;
+    --muted-foreground: 25 10% 35%;
 
     --accent: 41 96% 96%;
     --accent-foreground: 41 96% 40%;
@@ -28,8 +28,8 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 24 5% 90%;
-    --input: 24 5% 90%;
+    --border: 24 10% 85%;
+    --input: 24 10% 85%;
     --ring: 41 96% 40%;
 
     --radius: 1.5rem;

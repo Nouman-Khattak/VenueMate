@@ -108,7 +108,7 @@ export function DashboardOverview({
               </div>
               <div>
                 <h2 className="text-2xl font-bold tracking-tight text-foreground font-bodoni italic">Upcoming Schedule</h2>
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/30">Recent bookings and event requests</p>
+                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">Recent bookings and event requests</p>
               </div>
             </div>
             <button className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/20 px-6 py-3 text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground transition-all hover:bg-secondary hover:text-primary hover:border-secondary shadow-sm">
@@ -128,20 +128,20 @@ export function DashboardOverview({
                     className="group flex flex-col gap-5 rounded-[2rem] border border-border/20 bg-muted/5 p-6 transition-all duration-500 hover:bg-background hover:shadow-xl hover:border-secondary/20 md:flex-row md:items-center md:justify-between"
                   >
                     <div className="flex items-center gap-5">
-                      <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-muted/30 border border-border/20 font-bodoni text-xl italic font-bold text-muted-foreground/30 transition-all duration-500 group-hover:bg-secondary/10 group-hover:text-secondary group-hover:border-secondary/20">
+                      <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-muted/30 border border-border/20 font-bodoni text-xl italic font-bold text-muted-foreground/60 transition-all duration-500 group-hover:bg-secondary/10 group-hover:text-secondary group-hover:border-secondary/20">
                         {idx + 1}
                       </div>
                       <div>
                         <p className="text-lg font-bold text-foreground transition-colors group-hover:text-secondary">
                           {booking.customerName}
                         </p>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium tracking-wide text-muted-foreground/60">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium tracking-wide text-muted-foreground/80">
                           <span className="text-secondary/80 font-bold tracking-tight">{hall?.name || "Unknown Hall"}</span>
                           <span className="text-muted-foreground/20 text-lg">•</span>
                           <span className="hover:text-foreground transition-colors cursor-default">{venues.find(v => v.id === hall?.venueId)?.name || "External Venue"}</span>
                           <span className="text-muted-foreground/20 text-lg">•</span>
                           <span className="font-bold uppercase tracking-tighter bg-muted/30 px-2 py-0.5 rounded text-[10px]">{booking.eventType}</span>
-                          <span className="text-muted-foreground/20 text-lg">•</span>
+                          <span className="text-muted-foreground/40 text-lg">•</span>
                           <span className="italic">{formatDate(booking.date)}</span>
                         </div>
                       </div>
@@ -169,7 +169,7 @@ export function DashboardOverview({
               </div>
               <div>
                 <h2 className="text-2xl font-bold tracking-tight text-foreground font-bodoni italic">Live Pulse</h2>
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/30">System updates and alerts</p>
+                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">System updates and alerts</p>
               </div>
             </div>
             <div className="flex h-2.5 w-2.5 rounded-full bg-secondary shadow-[0_0_15px_rgba(202,138,4,0.6)] animate-pulse" title="Connected to Supabase" />
@@ -199,7 +199,7 @@ export function DashboardOverview({
                       }`}>
                         {notif.title}
                       </p>
-                      <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/30 whitespace-nowrap">
+                      <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/60 whitespace-nowrap">
                         Just now
                       </span>
                     </div>
@@ -211,7 +211,7 @@ export function DashboardOverview({
               ))
             ) : (
               <div className="py-16 text-center">
-                <p className="font-bodoni text-sm italic tracking-widest uppercase text-muted-foreground/20">All systems operational.</p>
+                <p className="font-bodoni text-sm italic tracking-widest uppercase text-muted-foreground/60">All systems operational.</p>
               </div>
             )}
           </div>
