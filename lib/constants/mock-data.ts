@@ -64,14 +64,16 @@ export const demoMenuPackages: MenuPackage[] = [
     venueId: "venue-1",
     name: "Royal Menu",
     pricePerHead: 3200,
-    items: ["Chicken Biryani", "Mutton Qorma", "Kheer", "Soft Drinks"]
+    items: ["Chicken Biryani", "Mutton Qorma", "Kheer", "Soft Drinks"],
+    createdAt: "2026-03-20T08:00:00.000Z"
   },
   {
     id: "menu-2",
     venueId: "venue-1",
     name: "Premium Menu",
     pricePerHead: 2500,
-    items: ["Chicken Karahi", "Pulao", "Dessert", "Drinks"]
+    items: ["Chicken Karahi", "Pulao", "Dessert", "Drinks"],
+    createdAt: "2026-03-21T08:00:00.000Z"
   }
 ];
 

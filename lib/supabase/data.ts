@@ -97,7 +97,8 @@ export async function getMenuPackages(user: AdminUser): Promise<MenuPackage[]> {
     venueId: row.venue_id,
     name: row.name,
     pricePerHead: row.price_per_head,
-    items: row.items
+    items: row.items,
+    createdAt: row.created_at
   }));
 }
 
@@ -151,7 +152,8 @@ export async function getBookings(user: AdminUser): Promise<Booking[]> {
     menuPackage: row.menu_packages ? {
       id: row.menu_packages.id,
       name: row.menu_packages.name,
-      pricePerHead: row.menu_packages.price_per_head
+      pricePerHead: row.menu_packages.price_per_head,
+      createdAt: row.menu_packages.created_at
     } : undefined,
     items: row.booking_menu_selections?.map((sel: any) => ({
       id: sel.id,

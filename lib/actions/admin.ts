@@ -455,7 +455,7 @@ export async function verifyPaymentSubmissionAction(formData: FormData) {
 
   if (!parsed.success) {
     revalidatePath("/bookings");
-    return { error: "Validation failed" };
+    return;
   }
 
   const supabase = await createClient();
@@ -505,5 +505,4 @@ export async function verifyPaymentSubmissionAction(formData: FormData) {
 
   revalidatePath("/bookings");
   revalidatePath("/dashboard");
-  return { success: true };
 }

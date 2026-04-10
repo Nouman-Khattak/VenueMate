@@ -77,6 +77,7 @@ export interface MenuPackage {
   venueId: string;
   name: string;
   pricePerHead: number;
+  items?: string[];
   createdAt: string;
   slots?: PackageSlot[];
 }
