@@ -114,6 +114,8 @@ export interface Booking {
   depositAmount: number;
   status: BookingStatus;
   paymentStatus: PaymentStatus;
+  reviewReason?: string;
+  reviewedAt?: string;
   createdAt: string;
 }
 
