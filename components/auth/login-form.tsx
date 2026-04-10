@@ -247,7 +247,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
               id="login-submit"
               type="submit"
               disabled={loading}
-              className="group relative w-full overflow-hidden rounded-[1.25rem] bg-primary px-8 py-5 text-[11px] font-bold tracking-[0.3em] text-white shadow-[0_8px_30px_-10px_rgba(var(--primary),0.4)] transition-all duration-300 hover:scale-[1.01] hover:shadow-[0_20px_40px_-12px_rgba(var(--primary),0.5)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:scale-100"
+              className="group relative w-full overflow-hidden rounded-[1.25rem] bg-primary px-8 py-5 text-[11px] font-bold tracking-[0.3em] text-primary-foreground shadow-[0_8px_30px_-10px_rgba(var(--primary),0.4)] transition-all duration-300 hover:scale-[1.01] hover:shadow-[0_20px_40px_-12px_rgba(var(--primary),0.5)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:scale-100"
             >
               {/* Premium Shimmer Effect */}
               <div className="absolute inset-0 translate-x-[-150%] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 group-hover:translate-x-[150%]" />
@@ -256,7 +256,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
               <div className="flex items-center justify-center gap-4 relative z-10">
                 {loading ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin text-white/90" strokeWidth={3.5} />
+                    <Loader2 className="h-4 w-4 animate-spin text-primary-foreground/90" strokeWidth={3.5} />
                     <span className="uppercase opacity-90">Authenticating...</span>
                   </>
                 ) : (

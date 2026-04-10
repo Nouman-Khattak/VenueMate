@@ -118,7 +118,7 @@ export function HallManagementView({
                       >
                          <Edit3 size={18} />
                       </button>
-                      <button className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border/40 bg-muted/30 text-muted-foreground transition-all hover:bg-primary hover:text-white hover:border-primary hover:scale-105 active:scale-95 shadow-soft">
+                      <button className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border/40 bg-muted/30 text-muted-foreground transition-all hover:bg-primary hover:text-primary-foreground hover:border-primary hover:scale-105 active:scale-95 shadow-soft">
                          <ChevronRight size={20} />
                       </button>
                     </div>
@@ -253,7 +253,7 @@ export function HallManagementView({
                   </button>
                   <SubmitButton 
                     loadingText="Saving Changes..."
-                    className="flex-[2] h-14 bg-primary text-sm font-bold text-white shadow-xl shadow-primary/20 rounded-2xl"
+                    className="flex-[2] h-14 bg-primary text-sm font-bold text-primary-foreground shadow-xl shadow-primary/20 rounded-2xl"
                   >
                     Update Hall <Edit3 size={18} className="ml-2" />
                   </SubmitButton>
@@ -277,7 +277,7 @@ function HallForms({ venues }: { venues: Venue[] }) {
             <h3 className="text-xl font-bold tracking-tight text-foreground font-playfair">Initialize space</h3>
             <p className="text-xs font-medium text-muted-foreground mt-1">Configure a new room assignment</p>
           </div>
-          <div className="h-12 w-12 flex items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20">
+          <div className="h-12 w-12 flex items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
             <Plus size={24} strokeWidth={3} />
           </div>
         </div>
@@ -322,7 +322,7 @@ function HallForms({ venues }: { venues: Venue[] }) {
 
           <SubmitButton 
             loadingText="Initializing..."
-            className="w-full mt-4 h-14 bg-primary text-sm font-bold text-white shadow-xl shadow-primary/20 rounded-2xl"
+            className="w-full mt-4 h-14 bg-primary text-sm font-bold text-primary-foreground shadow-xl shadow-primary/20 rounded-2xl"
           >
             Initialize Hall <ChevronRight size={18} />
           </SubmitButton>
@@ -357,7 +357,7 @@ function MobileHallDrawer({ venues }: { venues: Venue[] }) {
     <>
       <button 
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex h-16 items-center gap-3 rounded-full bg-secondary px-8 text-white shadow-2xl transition-transform hover:scale-105 active:scale-95 xl:hidden font-bold text-sm tracking-wide"
+        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex h-16 items-center gap-3 rounded-full bg-secondary px-8 text-secondary-foreground shadow-2xl transition-transform hover:scale-105 active:scale-95 xl:hidden font-bold text-sm tracking-wide"
       >
         <Plus size={24} strokeWidth={3} />
         Add Hall

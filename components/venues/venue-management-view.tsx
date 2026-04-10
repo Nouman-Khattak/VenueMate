@@ -167,7 +167,7 @@ export function VenueManagementView({
                       </div>
                     </div>
                     
-                    <button className="w-full rounded-2xl bg-muted/50 py-3 text-[10px] font-bold uppercase tracking-widest text-foreground transition-all hover:bg-primary hover:text-white hover:scale-[1.02] active:scale-[0.98]">
+                    <button className="w-full rounded-2xl bg-muted/50 py-3 text-[10px] font-bold uppercase tracking-widest text-foreground transition-all hover:bg-primary hover:text-primary-foreground hover:scale-[1.02] active:scale-[0.98]">
                       Management Suite
                     </button>
                   </div>
@@ -239,7 +239,7 @@ function VenueForms({
               {editingVenue ? `Updating ${editingVenue.name}` : "Register a new marquee/building"}
             </p>
           </div>
-          <div className="h-10 w-10 flex items-center justify-center rounded-2xl bg-primary text-white shadow-lg">
+          <div className="h-10 w-10 flex items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg">
             {editingVenue ? <Edit2 size={20} /> : <Plus size={20} strokeWidth={3} />}
           </div>
         </div>
@@ -374,8 +374,8 @@ function VenueForms({
             <SubmitButton 
               loadingText={editingVenue ? "Updating..." : "Registering..."}
               className={cn(
-                "flex-grow bg-primary py-4 text-sm font-bold text-white shadow-lg shadow-primary/20 rounded-2xl",
-                editingVenue && "bg-secondary shadow-secondary/20"
+                "flex-grow bg-primary py-4 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 rounded-2xl",
+                editingVenue && "bg-secondary text-secondary-foreground shadow-secondary/20"
               )}
             >
               {editingVenue ? "Update Details" : "Register Venue"} <ChevronRight size={18} />
@@ -399,10 +399,10 @@ function VenueForms({
             <input name="name" placeholder="Package name" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
             <input name="pricePerHead" type="number" placeholder="Price per head" className="w-full rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-xs outline-none h-11" required />
             <p className="text-[10px] text-muted-foreground px-2 italic">Note: Advanced slot configuration available in Menu Management dashboard.</p>
-            <SubmitButton 
-              loadingText="Saving..."
-              className="rounded-xl bg-primary/10 border border-primary/20 py-3 text-xs font-bold text-primary hover:bg-primary hover:text-white"
-            >
+              <SubmitButton 
+                loadingText="Saving..."
+                className="rounded-xl bg-primary/10 border border-primary/20 py-3 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground"
+              >
               Save Menu Package
             </SubmitButton>
           </div>
@@ -425,10 +425,10 @@ function VenueForms({
               <option value="flat">Flat Price</option>
               <option value="per_guest">Per Guest</option>
             </select>
-            <SubmitButton 
-              loadingText="Saving..."
-              className="rounded-xl bg-primary/10 border border-primary/20 py-3 text-xs font-bold text-primary hover:bg-primary hover:text-white"
-            >
+              <SubmitButton 
+                loadingText="Saving..."
+                className="rounded-xl bg-primary/10 border border-primary/20 py-3 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground"
+              >
               Save Extra Service
             </SubmitButton>
           </div>
@@ -445,7 +445,7 @@ function MobileFormDrawer({ venues, fileInputRef, handleImageChange, preview, fo
     <>
       <button 
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-8 right-8 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-white shadow-2xl transition-transform hover:scale-110 active:scale-95 xl:hidden"
+        className="fixed bottom-8 right-8 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-2xl transition-transform hover:scale-110 active:scale-95 xl:hidden"
       >
         <Plus size={32} strokeWidth={3} />
       </button>

@@ -245,7 +245,7 @@ function BookingActionCenter({ booking, bookingPayments }: { booking: Booking, b
                         type="submit"
                         name="action"
                         value="approve"
-                        className="flex-1 rounded-2xl bg-secondary px-4 py-3 text-xs font-bold uppercase tracking-widest text-primary shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                        className="flex-1 rounded-2xl bg-secondary px-4 py-3 text-xs font-bold uppercase tracking-widest text-secondary-foreground shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
                       >
                         Approve
                       </button>
@@ -253,7 +253,7 @@ function BookingActionCenter({ booking, bookingPayments }: { booking: Booking, b
                         type="submit"
                         name="action"
                         value="reject"
-                        className="flex-1 rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs font-bold uppercase tracking-widest text-destructive transition-all hover:bg-destructive hover:text-white"
+                        className="flex-1 rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs font-bold uppercase tracking-widest text-destructive transition-all hover:bg-destructive hover:text-destructive-foreground"
                       >
                         Reject
                       </button>
@@ -353,7 +353,7 @@ function BookingActionCenter({ booking, bookingPayments }: { booking: Booking, b
                           type="submit" 
                           name="action" 
                           value="verify"
-                          className="flex-1 rounded-xl bg-secondary px-4 py-3 text-[10px] font-black uppercase tracking-widest text-primary shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                          className="flex-1 rounded-xl bg-secondary px-4 py-3 text-[10px] font-black uppercase tracking-widest text-secondary-foreground shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
                         >
                           Confirm & Approve
                         </button>
@@ -361,7 +361,7 @@ function BookingActionCenter({ booking, bookingPayments }: { booking: Booking, b
                           type="submit" 
                           name="action" 
                           value="reject"
-                          className="flex-1 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-[10px] font-black uppercase tracking-widest text-destructive transition-all hover:bg-destructive hover:text-white"
+                          className="flex-1 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-[10px] font-black uppercase tracking-widest text-destructive transition-all hover:bg-destructive hover:text-destructive-foreground"
                         >
                           Reject Proof
                         </button>
