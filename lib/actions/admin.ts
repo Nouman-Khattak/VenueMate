@@ -222,6 +222,57 @@ export async function createHallAction(formData: FormData) {
   revalidatePath("/halls");
 }
 
+export async function updateHallAction(formData: FormData) {
+  const user = await requireAdminUser();
+  const hallId = formData.get("hallId") as string;
+  if (!hallId) throw new Error("Hall ID is required");
+
+  const parsed = hallSchema.safeParse({
+    venueId: formData.get("venueId"),
+    name: formData.get("name"),
+    capacity: formData.get("capacity"),
+    hallRent: formData.get("hallRent"),
+    status: formData.get("status")
+  });
+
+  if (!parsed.success) {
+    revalidatePath("/halls");
+    return;
+  }
+
+  const supabase = await createClient();
+
+  // 1. Fetch existing hall to verify ownership
+  const { data: existingHall, error: fetchError } = await supabase
+    .from("halls")
+    .select("*, venues!inner(owner_id)")
+    .eq("id", hallId)
+    .single();
+
+  if (fetchError || !existingHall) throw new Error("Hall not found");
+
+  // Multi-tenant check
+  if (user.role === "owner" && existingHall.venues.owner_id !== user.id) {
+    throw new Error("Unauthorized");
+  }
+
+  // 2. Perform Update
+  const { error } = await supabase
+    .from("halls")
+    .update({
+      venue_id: parsed.data.venueId,
+      name: parsed.data.name,
+      capacity: parsed.data.capacity,
+      hall_rent: parsed.data.hallRent,
+      status: parsed.data.status
+    })
+    .eq("id", hallId);
+
+  if (error) throw error;
+
+  revalidatePath("/halls");
+}
+
 export async function createMenuPackageAction(formData: FormData) {
   const parsed = menuPackageSchema.safeParse({
     venueId: formData.get("venueId"),

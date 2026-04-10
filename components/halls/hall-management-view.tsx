@@ -10,11 +10,12 @@ import {
   Building2,
   LayoutDashboard,
   Package,
-  X
+  X,
+  Edit3
 } from "lucide-react";
 import { useState } from "react";
 
-import { createHallAction } from "@/lib/actions/admin";
+import { createHallAction, updateHallAction } from "@/lib/actions/admin";
 import type { Hall, Venue } from "@/types";
 
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -44,6 +45,7 @@ export function HallManagementView({
   halls,
   venues
 }: HallManagementViewProps) {
+  const [editingHall, setEditingHall] = useState<Hall | null>(null);
   return (
     <motion.div 
       variants={container}
@@ -107,8 +109,15 @@ export function HallManagementView({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-end gap-6 pt-6 border-t border-border/30 lg:pt-0 lg:border-0">
+                    <div className="flex items-center justify-end gap-3 pt-6 border-t border-border/30 lg:pt-0 lg:border-0 md:gap-4">
                       <StatusBadge value={hall.status} />
+                      <button 
+                        onClick={() => setEditingHall(hall)}
+                        className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border/40 bg-muted/30 text-muted-foreground transition-all hover:bg-secondary hover:text-primary hover:border-secondary hover:scale-105 active:scale-95 shadow-soft"
+                        title="Edit Hall"
+                      >
+                         <Edit3 size={18} />
+                      </button>
                       <button className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border/40 bg-muted/30 text-muted-foreground transition-all hover:bg-primary hover:text-white hover:border-primary hover:scale-105 active:scale-95 shadow-soft">
                          <ChevronRight size={20} />
                       </button>
@@ -130,6 +139,130 @@ export function HallManagementView({
 
       {/* Mobile Form Drawer */}
       <MobileHallDrawer venues={venues} />
+
+      {/* Edit Hall Modal */}
+      <AnimatePresence>
+        {editingHall && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setEditingHall(null)}
+              className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-md"
+            />
+            <motion.div
+              initial={{ y: "100%", opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: "100%", opacity: 0 }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="fixed inset-x-4 bottom-4 top-4 z-[110] mx-auto max-w-2xl overflow-y-auto rounded-[3.5rem] border border-white/20 bg-background/95 p-8 shadow-2xl backdrop-blur-2xl md:p-12"
+            >
+              <div className="mb-10 flex items-center justify-between">
+                <div>
+                  <h2 className="font-playfair text-4xl font-bold tracking-tight text-foreground">Update Space</h2>
+                  <p className="mt-2 text-sm font-medium text-muted-foreground">Adjust configuration for {editingHall.name}</p>
+                </div>
+                <button 
+                  onClick={() => setEditingHall(null)}
+                  className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/40 text-muted-foreground transition-all hover:bg-secondary hover:text-primary active:scale-90"
+                >
+                  <X size={28} />
+                </button>
+              </div>
+
+              <form 
+                action={async (formData) => {
+                  await updateHallAction(formData);
+                  setEditingHall(null);
+                }} 
+                className="space-y-8"
+              >
+                <input type="hidden" name="hallId" value={editingHall.id} />
+                
+                <div className="grid gap-8 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80 ml-1">Parent Location</label>
+                    <select 
+                      name="venueId" 
+                      defaultValue={editingHall.venueId}
+                      className="w-full h-14 rounded-2xl border border-border/40 bg-muted/10 px-5 text-sm font-bold focus:bg-background focus:ring-4 focus:ring-primary/10 transition-all outline-none" 
+                      required
+                    >
+                      {venues.map((v) => (<option key={v.id} value={v.id}>{v.name}</option>))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80 ml-1">Room Title</label>
+                    <input 
+                      name="name" 
+                      defaultValue={editingHall.name}
+                      placeholder="Grand Ballroom" 
+                      className="w-full h-14 rounded-2xl border border-border/40 bg-muted/10 px-5 text-sm font-bold focus:bg-background focus:ring-4 focus:ring-primary/10 transition-all outline-none" 
+                      required 
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-8 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80 ml-1">Guest Limit</label>
+                    <input 
+                      name="capacity" 
+                      type="number" 
+                      defaultValue={editingHall.capacity}
+                      placeholder="800" 
+                      className="w-full h-14 rounded-2xl border border-border/40 bg-muted/10 px-5 text-sm font-bold focus:bg-background focus:ring-4 focus:ring-primary/10 transition-all outline-none" 
+                      required 
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80 ml-1">Base Rental (PKR)</label>
+                    <input 
+                      name="hallRent" 
+                      type="number" 
+                      defaultValue={editingHall.hallRent}
+                      placeholder="45000" 
+                      className="w-full h-14 rounded-2xl border border-border/40 bg-muted/10 px-5 text-sm font-bold focus:bg-background focus:ring-4 focus:ring-primary/10 transition-all outline-none" 
+                      required 
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80 ml-1">Operational State</label>
+                  <select 
+                    name="status" 
+                    defaultValue={editingHall.status} 
+                    className="w-full h-14 rounded-2xl border border-border/40 bg-muted/10 px-5 text-sm font-bold focus:bg-background focus:ring-4 focus:ring-primary/10 transition-all outline-none"
+                  >
+                    <option value="active">Active & Open</option>
+                    <option value="inactive">System Maintenance</option>
+                    <option value="archived">Archived / Hidden</option>
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-4 pt-4">
+                  <button 
+                    type="button"
+                    onClick={() => setEditingHall(null)}
+                    className="flex-1 h-14 rounded-2xl border border-border/60 text-sm font-bold text-muted-foreground transition-all hover:bg-muted/50"
+                  >
+                    Cancel
+                  </button>
+                  <SubmitButton 
+                    loadingText="Saving Changes..."
+                    className="flex-[2] h-14 bg-primary text-sm font-bold text-white shadow-xl shadow-primary/20 rounded-2xl"
+                  >
+                    Update Hall <Edit3 size={18} className="ml-2" />
+                  </SubmitButton>
+                </div>
+              </form>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
