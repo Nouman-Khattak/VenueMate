@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ChartColumnBig,
   LayoutDashboard,
+  Receipt,
   Settings,
   Users,
   Utensils
@@ -41,6 +42,12 @@ export const navigation: NavItem[] = [
     label: "Bookings",
     roles: ["owner", "super_admin"],
     icon: CalendarDays
+  },
+  {
+    href: "/invoices",
+    label: "Invoices",
+    roles: ["owner", "super_admin"],
+    icon: Receipt
   },
   {
     href: "/calendar",
