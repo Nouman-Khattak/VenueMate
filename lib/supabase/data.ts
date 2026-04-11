@@ -6,12 +6,85 @@ import type {
   DashboardMetrics,
   ExtraService,
   Hall,
+  Invoice,
   MenuPackage,
   MonthlyReport,
   NotificationItem,
   Payment,
   Venue
 } from "@/types";
+
+export async function getInvoices(user: AdminUser): Promise<Invoice[]> {
+  const supabase = await createClient();
+  let query = supabase
+    .from("invoices")
+    .select("*, bookings!inner(customer_name, event_type, date, halls!inner(name, venues!inner(owner_id)))")
+    .order("created_at", { ascending: false });
+
+  if (user.role === "owner") {
+    query = query.eq("bookings.halls.venues.owner_id", user.id);
+  }
+
+  const { data, error } = await query;
+  if (error) throw error;
+
+  return (data || []).map((row: any) => ({
+    id: row.id,
+    bookingId: row.booking_id,
+    invoiceNumber: row.invoice_number,
+    issueDate: row.issue_date,
+    dueDate: row.due_date,
+    status: row.status,
+    totalAmount: row.total_amount,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    booking: {
+      customerName: row.bookings.customer_name,
+      eventType: row.bookings.event_type,
+      date: row.bookings.date,
+      hallName: row.bookings.halls.name
+    }
+  })) as any[];
+}
+
+export async function getInvoiceById(id: string, user: AdminUser): Promise<Invoice | null> {
+  const supabase = await createClient();
+  let query = supabase
+    .from("invoices")
+    .select(`
+      *,
+      bookings!inner(
+        *,
+        halls!inner(
+          *,
+          venues!inner(*)
+        ),
+        menu_packages(*),
+        booking_menu_selections(*, menu_items(*)),
+        payments(*)
+      )
+    `)
+    .eq("id", id)
+    .single();
+
+  const { data, error } = await query;
+  if (error) return null;
+
+  // Manual RLS check for safety if needed, though Supabase RLS handles it
+  
+  return {
+    id: data.id,
+    bookingId: data.booking_id,
+    invoiceNumber: data.invoice_number,
+    issueDate: data.issue_date,
+    dueDate: data.due_date,
+    status: data.status,
+    totalAmount: data.total_amount,
+    createdAt: data.created_at,
+    updatedAt: data.updated_at,
+    booking: data.bookings // This will need more precise mapping in the UI
+  } as any;
+}
 
 export async function getDashboardMetrics(user: AdminUser): Promise<DashboardMetrics> {
   const [bookings, payments, venues, halls] = await Promise.all([
