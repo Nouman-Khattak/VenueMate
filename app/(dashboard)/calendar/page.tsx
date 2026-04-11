@@ -1,24 +1,24 @@
-import { PageHeader } from "@/components/shared/page-header";
+import { MaterialPageHeader, MaterialPageContainer } from "@/components/material";
 import { requireAdminUser } from "@/lib/auth/session";
-import { getBookings, getHalls } from "@/lib/supabase/data";
+import { getBookings, getHalls, getVenues } from "@/lib/supabase/data";
 import { CalendarView } from "@/components/calendar/calendar-view";
 
 export default async function CalendarPage() {
   const user = await requireAdminUser();
-  const [bookings, halls] = await Promise.all([getBookings(user), getHalls(user)]);
+  const [bookings, halls, venues] = await Promise.all([getBookings(user), getHalls(user), getVenues(user)]);
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Availability"
+    <MaterialPageContainer>
+      <MaterialPageHeader
         title="Schedule Center"
-        description="High-fidelity occupancy monitoring across venues. Manage lunch and dinner slots with precise HUD controls."
+        subtitle="High-fidelity occupancy monitoring across venues. Manage lunch and dinner slots with precise controls."
       />
 
       <CalendarView 
+        initialVenues={venues}
         initialHalls={halls} 
         initialBookings={bookings} 
       />
-    </div>
+    </MaterialPageContainer>
   );
 }

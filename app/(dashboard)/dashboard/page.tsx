@@ -1,5 +1,5 @@
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
-import { PageHeader } from "@/components/shared/page-header";
+import { MaterialPageHeader, MaterialPageContainer } from "@/components/material";
 import { getBookings, getDashboardMetrics, getHalls, getNotifications, getPayments, getVenues } from "@/lib/supabase/data";
 import { requireAdminUser } from "@/lib/auth/session";
 
@@ -15,11 +15,10 @@ export default async function DashboardPage() {
   ]);
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Operations Snapshot"
+    <MaterialPageContainer>
+      <MaterialPageHeader
         title="Dashboard"
-        description="Track booking demand, deposits, and owner response queues in one place."
+        subtitle="Track booking demand, deposits, and owner response queues in one place."
       />
       <DashboardOverview
         metrics={metrics}
@@ -29,6 +28,6 @@ export default async function DashboardPage() {
         notifications={notifications}
         payments={payments}
       />
-    </div>
+    </MaterialPageContainer>
   );
 }

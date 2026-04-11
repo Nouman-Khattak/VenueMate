@@ -1,5 +1,5 @@
 import { VenueManagementView } from "@/components/venues/venue-management-view";
-import { PageHeader } from "@/components/shared/page-header";
+import { MaterialPageHeader, MaterialPageContainer } from "@/components/material";
 import { requireAdminUser } from "@/lib/auth/session";
 import { getVenues, getMenuPackages, getExtraServices } from "@/lib/supabase/data";
 
@@ -12,17 +12,16 @@ export default async function VenuesPage() {
   ]);
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Inventory"
+    <MaterialPageContainer>
+      <MaterialPageHeader
         title="Venue Management"
-        description="Configure your building/marquee details, menus, and extra services."
+        subtitle="Configure your building/marquee details, menus, and extra services."
       />
       <VenueManagementView
         venues={venues}
         menuPackages={menuPackages}
         extraServices={extraServices}
       />
-    </div>
+    </MaterialPageContainer>
   );
 }

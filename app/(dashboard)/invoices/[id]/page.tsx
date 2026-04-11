@@ -1,11 +1,13 @@
 import { getInvoiceById } from "@/lib/supabase/data";
 import { requireAdminUser } from "@/lib/auth/session";
 import { InvoiceTemplate } from "@/components/dashboard/invoice-template";
+import { MaterialPageContainer, MaterialButton } from "@/components/material";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { PrintTrigger } from "./print-trigger";
 import { InvoiceActions } from "./invoice-actions";
+import { Box } from "@mui/material";
 
 interface InvoiceDetailPageProps {
   params: Promise<{ id: string }>;
@@ -21,30 +23,31 @@ export default async function InvoiceDetailPage({ params }: InvoiceDetailPagePro
   }
 
   return (
-    <div className="space-y-8 pb-20">
-      <div className="flex items-center justify-between no-print">
-        <Link 
-          href="/invoices"
-          className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:text-secondary"
-        >
-          <ArrowLeft size={16} />
-          Back to Invoices
+    <MaterialPageContainer>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+        <Link href="/invoices">
+          <MaterialButton variant="outlined">
+            <ArrowLeft style={{ marginRight: '8px' }} size={18} />
+            Back to Invoices
+          </MaterialButton>
         </Link>
+        <Box sx={{ display: 'flex', gap: 2 }}>
+          <PrintTrigger />
+        </Box>
+      </Box>
 
-        <div className="flex items-center gap-4">
-           <div className="flex items-center gap-2 rounded-2xl bg-emerald-500/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-emerald-500 border border-emerald-500/20">
-              <CheckCircle2 size={14} />
-              Formal Document Verified
-           </div>
-           <PrintTrigger />
-        </div>
-      </div>
+      {invoice.status === "paid" && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3, p: 2, backgroundColor: '#e8f5e9', borderRadius: '8px' }}>
+          <CheckCircle2 size={20} color="#4caf50" />
+          <span style={{ color: '#2e7d32' }}>This invoice has been paid in full.</span>
+        </Box>
+      )}
 
-      <div className="invoice-container flex justify-center">
+      <Box sx={{ backgroundColor: 'white', p: 4, borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
         <InvoiceTemplate invoice={invoice} />
-      </div>
-
+      </Box>
+      
       <InvoiceActions />
-    </div>
+    </MaterialPageContainer>
   );
 }
