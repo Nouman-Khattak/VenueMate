@@ -15,6 +15,21 @@ export type EventType =
   | "birthday"
   | "corporate";
 
+export type InvoiceStatus = "draft" | "issued" | "paid" | "void";
+
+export interface Invoice {
+  id: string;
+  bookingId: string;
+  invoiceNumber: string;
+  issueDate: string;
+  dueDate: string;
+  status: InvoiceStatus;
+  totalAmount: number;
+  createdAt: string;
+  updatedAt: string;
+  booking?: Booking;
+}
+
 export interface AdminUser {
   id: string;
   email: string;

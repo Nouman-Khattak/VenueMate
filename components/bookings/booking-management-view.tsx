@@ -14,10 +14,12 @@ import {
   MessageSquareQuote,
   Utensils,
   ExternalLink,
-  Eye
+  Eye,
+  Receipt
 } from "lucide-react";
 
 import { recordManualPaymentAction, reviewBookingAction, verifyPaymentSubmissionAction } from "@/lib/actions/admin";
+import { createInvoiceAction } from "@/lib/actions/invoices";
 import { formatCurrency, formatDate } from "@/lib/utils/format";
 import type { Booking, Hall, Payment } from "@/types";
 
@@ -277,6 +279,24 @@ function BookingActionCenter({ booking, bookingPayments }: { booking: Booking, b
                         <p className="text-xs italic text-muted-foreground">{booking.reviewReason}</p>
                       </div>
                     )}
+                    
+                    {booking.status === 'approved' && (
+                      <button
+                        onClick={async () => {
+                          const res = await createInvoiceAction(booking);
+                          if (res.success) {
+                            window.location.href = `/invoices/${res.data.id}`;
+                          } else {
+                            alert(res.error || "Failed to generate invoice");
+                          }
+                        }}
+                        className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-950 px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-emerald-400 shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98] ring-1 ring-emerald-500/20"
+                      >
+                        <Receipt size={14} />
+                        Generate Invoice
+                      </button>
+                    )}
+
                     <p className="text-[9px] font-medium text-muted-foreground/40 uppercase tracking-widest">
                       Actioned on {booking.reviewedAt ? new Date(booking.reviewedAt).toLocaleDateString() : 'N/A'}
                     </p>
