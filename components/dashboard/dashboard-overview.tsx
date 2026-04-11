@@ -3,21 +3,25 @@
 import { motion } from "framer-motion";
 import { 
   CalendarClock, 
-  ChartNoAxesCombined, 
   Landmark, 
   Wallet,
   ArrowUpRight,
   Activity,
   History,
   Building2,
-  Hotel
+  Hotel,
+  TrendingUp,
+  PieChart as PieChartIcon
 } from "lucide-react";
 
 import { formatCurrency, formatDate } from "@/lib/utils/format";
-import type { Booking, DashboardMetrics, Hall, NotificationItem, Venue } from "@/types";
+import type { Booking, DashboardMetrics, Hall, NotificationItem, Payment, Venue } from "@/types";
+import { transformDashboardData } from "@/lib/utils/dashboard-data";
 
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { RevenueChart } from "./revenue-chart";
+import { DistributionChart } from "./distribution-chart";
 
 interface DashboardOverviewProps {
   metrics: DashboardMetrics;
@@ -25,6 +29,7 @@ interface DashboardOverviewProps {
   venues: Venue[];
   bookings: Booking[];
   notifications: NotificationItem[];
+  payments: Payment[];
 }
 
 const container = {
@@ -47,8 +52,12 @@ export function DashboardOverview({
   halls,
   venues,
   bookings,
-  notifications
+  notifications,
+  payments
 }: DashboardOverviewProps) {
+  // Transform data for charts
+  const { timeSeries, distribution } = transformDashboardData(bookings, payments);
+
   return (
     <motion.div 
       variants={container}
@@ -56,50 +65,70 @@ export function DashboardOverview({
       animate="show"
       className="space-y-8 pb-10"
     >
-      {/* Top Metrics Grid */}
-      <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-4 lg:grid-cols-6 xl:grid-cols-6">
+      {/* KPI Section */}
+      <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Total Venues"
-          value={String(metrics.totalVenues)}
-          hint="Property buildings"
-          icon={Building2}
-        />
-        <StatCard
-          label="Total Halls"
-          value={String(metrics.totalHalls)}
-          hint="Total rooms available"
-          icon={Hotel}
-        />
-        <StatCard
-          label="Total Bookings"
+          label="Booking Volume"
           value={String(metrics.totalBookings)}
-          hint={`${metrics.totalBookings > 0 ? "+" : ""}${metrics.totalBookings} this month`}
+          hint="Total reservations"
           icon={CalendarClock}
         />
         <StatCard
-          label="Pending Approval"
+          label="Action Queue"
           value={String(metrics.pendingRequests)}
-          hint="Action required"
-          icon={ChartNoAxesCombined}
+          hint="Requests needing approval"
+          icon={Activity}
         />
         <StatCard
-          label="Confirmed Revenue"
+          label="Realized Revenue"
           value={formatCurrency(metrics.confirmedRevenue)}
-          hint="Verified payments"
+          hint="Total verified payments"
           icon={Wallet}
         />
         <StatCard
-          label="Occupancy Rate"
-          value={`${metrics.occupancyRate}%`}
-          hint="Average utilization"
-          icon={Landmark}
+          label="Portfolio Scale"
+          value={`${metrics.totalVenues}V / ${metrics.totalHalls}H`}
+          hint="Properties & halls managed"
+          icon={Building2}
         />
       </section>
 
-      {/* Main Content Grid */}
-      {/* Main Content Grid */}
+      {/* Analytical Pulse Grid */}
       <section className="grid gap-8 xl:grid-cols-3">
-        {/* Upcoming Requests Table-like View */}
+        {/* Revenue & Volume Trend */}
+        <article className="rounded-[2.5rem] border border-border/30 bg-card p-10 shadow-sm lg:glass-panel xl:col-span-2 ring-1 ring-white/10">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500 shadow-inner border border-emerald-500/20">
+                <TrendingUp size={22} />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight text-foreground font-bodoni italic">Growth Vectors</h2>
+                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">Revenue & Booking Trends • Current Year</p>
+              </div>
+            </div>
+          </div>
+          <RevenueChart data={timeSeries} />
+        </article>
+
+        {/* Market Share / Event Distribution */}
+        <article className="rounded-[2.5rem] border border-border/30 bg-card p-10 shadow-sm lg:glass-panel ring-1 ring-white/10">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-500 shadow-inner border border-amber-500/20">
+              <PieChartIcon size={22} />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground font-bodoni italic">Market Split</h2>
+              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">Event type distribution</p>
+            </div>
+          </div>
+          <DistributionChart data={distribution} />
+        </article>
+      </section>
+
+      {/* Operational Grid */}
+      <section className="grid gap-8 xl:grid-cols-3">
+        {/* Upcoming Requests */}
         <article className="rounded-[2.5rem] border border-border/30 bg-card p-10 shadow-sm lg:glass-panel xl:col-span-2 ring-1 ring-white/10">
           <div className="mb-10 flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -107,12 +136,12 @@ export function DashboardOverview({
                 <History size={22} />
               </div>
               <div>
-                <h2 className="text-2xl font-bold tracking-tight text-foreground font-bodoni italic">Upcoming Schedule</h2>
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">Recent bookings and event requests</p>
+                <h2 className="text-2xl font-bold tracking-tight text-foreground font-bodoni italic">Operational Queue</h2>
+                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">Upcoming events and status</p>
               </div>
             </div>
             <button className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/20 px-6 py-3 text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground transition-all hover:bg-secondary hover:text-primary hover:border-secondary shadow-sm">
-              View All <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              Full Schedule <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
           </div>
 
@@ -154,13 +183,13 @@ export function DashboardOverview({
               })
             ) : (
               <div className="py-16 text-center">
-                <p className="font-bodoni text-xl italic text-muted-foreground/30 tracking-widest uppercase">No upcoming requests found.</p>
+                <p className="font-bodoni text-xl italic text-muted-foreground/30 tracking-widest uppercase">No pending actions.</p>
               </div>
             )}
           </div>
         </article>
 
-        {/* Real-time Activity Hub */}
+        {/* Live Pulse Activity Hub */}
         <article className="rounded-[2.5rem] border border-border/30 bg-card p-10 shadow-sm lg:glass-panel ring-1 ring-white/10">
           <div className="mb-10 flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -169,14 +198,13 @@ export function DashboardOverview({
               </div>
               <div>
                 <h2 className="text-2xl font-bold tracking-tight text-foreground font-bodoni italic">Live Pulse</h2>
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">System updates and alerts</p>
+                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">Real-time alerts</p>
               </div>
             </div>
             <div className="flex h-2.5 w-2.5 rounded-full bg-secondary shadow-[0_0_15px_rgba(202,138,4,0.6)] animate-pulse" title="Connected to Supabase" />
           </div>
 
           <div className="space-y-8 relative">
-            {/* Timeline Line */}
             <div className="absolute left-[23px] top-2 bottom-6 w-[2px] bg-gradient-to-b from-secondary/40 via-border/20 to-transparent" />
 
             {notifications.length > 0 ? (
@@ -199,9 +227,6 @@ export function DashboardOverview({
                       }`}>
                         {notif.title}
                       </p>
-                      <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/60 whitespace-nowrap">
-                        Just now
-                      </span>
                     </div>
                     <p className="text-[11px] font-medium leading-relaxed text-muted-foreground/50 group-hover:text-muted-foreground transition-colors duration-500">
                       {notif.body}
@@ -211,7 +236,7 @@ export function DashboardOverview({
               ))
             ) : (
               <div className="py-16 text-center">
-                <p className="font-bodoni text-sm italic tracking-widest uppercase text-muted-foreground/60">All systems operational.</p>
+                <p className="font-bodoni text-sm italic tracking-widest uppercase text-muted-foreground/60">Systems green.</p>
               </div>
             )}
           </div>

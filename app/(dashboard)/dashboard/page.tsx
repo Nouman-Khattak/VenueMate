@@ -1,16 +1,17 @@
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
 import { PageHeader } from "@/components/shared/page-header";
-import { getBookings, getDashboardMetrics, getHalls, getNotifications, getVenues } from "@/lib/supabase/data";
+import { getBookings, getDashboardMetrics, getHalls, getNotifications, getPayments, getVenues } from "@/lib/supabase/data";
 import { requireAdminUser } from "@/lib/auth/session";
 
 export default async function DashboardPage() {
   const user = await requireAdminUser();
-  const [metrics, halls, venues, bookings, notifications] = await Promise.all([
+  const [metrics, halls, venues, bookings, notifications, payments] = await Promise.all([
     getDashboardMetrics(user),
     getHalls(user),
     getVenues(user),
     getBookings(user),
-    getNotifications(user)
+    getNotifications(user),
+    getPayments(user)
   ]);
 
   return (
@@ -26,6 +27,7 @@ export default async function DashboardPage() {
         venues={venues}
         bookings={bookings}
         notifications={notifications}
+        payments={payments}
       />
     </div>
   );
