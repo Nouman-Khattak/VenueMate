@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Jost, Bodoni_Moda } from "next/font/google";
 
 import "./globals.css";
+import { MaterialThemeContextProvider } from "@/lib/material-design/theme-context";
 
 const jost = Jost({
   subsets: ["latin"],
@@ -26,7 +27,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${jost.variable} ${bodoni.variable}`}>
       <body className="antialiased font-sans bg-background text-foreground transition-colors duration-300">
-        {children}
+        <MaterialThemeContextProvider>
+          {children}
+        </MaterialThemeContextProvider>
       </body>
     </html>
   );

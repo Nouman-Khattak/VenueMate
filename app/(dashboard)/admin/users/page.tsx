@@ -1,53 +1,59 @@
-import { PageHeader } from "@/components/shared/page-header";
+import { MaterialPageHeader, MaterialPageContainer, MaterialCard } from "@/components/material";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { requireAdminUser } from "@/lib/auth/session";
 import { getAdminUsers } from "@/lib/supabase/data";
-
 import { ProvisionOwnerCard } from "@/components/admin/provision-owner-card";
+import { Box } from "@mui/material";
 
 export default async function AdminUsersPage() {
   const user = await requireAdminUser();
 
   if (user.role !== "super_admin") {
     return (
-      <div className="rounded-[28px] border border-border/80 bg-surface p-6 shadow-soft">
-        <p className="font-semibold text-ink">Only super admins can access this area.</p>
-      </div>
+      <MaterialPageContainer>
+        <MaterialCard>
+          <Box sx={{ p: 3 }}>
+            <p style={{ fontWeight: 600 }}>Only super admins can access this area.</p>
+          </Box>
+        </MaterialCard>
+      </MaterialPageContainer>
     );
   }
 
   const adminUsers = await getAdminUsers();
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        eyebrow="Platform Control"
-        title="Admin Users"
-        description="Provision hall owners, review role assignments, and manage account access."
+    <MaterialPageContainer>
+      <MaterialPageHeader
+        title="User Management"
+        subtitle="Manage admin users and venue owners."
       />
 
-      <ProvisionOwnerCard />
+      <div style={{ display: 'grid', gap: '24px' }}>
+        <MaterialCard>
+          <Box sx={{ p: 3 }}>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '16px' }}>Admin Users</h3>
+            <div style={{ display: 'grid', gap: '12px' }}>
+              {adminUsers.map((adminUser) => (
+                <div key={adminUser.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', backgroundColor: '#f5f5f5', borderRadius: '8px' }}>
+                  <div>
+                    <p style={{ fontWeight: 500 }}>{adminUser.fullName}</p>
+                    <p style={{ fontSize: '0.875rem', color: '#666' }}>{adminUser.email}</p>
+                  </div>
+                  <StatusBadge value={adminUser.isActive ? "active" : "inactive"} />
+                </div>
+              ))}
+            </div>
+          </Box>
+        </MaterialCard>
 
-      <div className="grid gap-4">
-        {adminUsers.map((admin: any) => (
-          <article
-            key={admin.id}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] border border-border/80 bg-surface p-5 shadow-soft"
-          >
-            <div>
-              <p className="font-semibold text-ink">{admin.fullName}</p>
-              <p className="text-sm text-ink/60">{admin.email}</p>
-            </div>
-            <div className="flex items-center gap-3">
-              {admin.role === "owner" ? (
-                <p className="text-sm text-ink/50">{admin.hallCount} halls assigned</p>
-              ) : null}
-              <StatusBadge value={admin.isActive ? "active" : "inactive"} />
-              <StatusBadge value={admin.role} />
-            </div>
-          </article>
-        ))}
+        <MaterialCard>
+          <Box sx={{ p: 3 }}>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '16px' }}>New Owner</h3>
+            <ProvisionOwnerCard />
+          </Box>
+        </MaterialCard>
       </div>
-    </div>
+    </MaterialPageContainer>
   );
 }

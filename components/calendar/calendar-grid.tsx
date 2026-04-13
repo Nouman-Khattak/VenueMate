@@ -41,12 +41,12 @@ export function CalendarGrid({ currentMonth, bookings, selectedHallId, onSelectB
   const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   return (
-    <div className="flex-1 min-w-0 rounded-[28px] overflow-hidden shadow-2xl" style={{ background: "#0a1f14", border: "1px solid rgba(52, 211, 153, 0.15)" }}>
+    <div className="flex-1 min-w-0 rounded-[28px] overflow-hidden shadow-2xl" style={{ background: "#0f2818", border: "1px solid rgba(16, 185, 129, 0.3)" }}>
       {/* Week Day Headers */}
-      <div className="grid grid-cols-7" style={{ borderBottom: "1px solid rgba(52, 211, 153, 0.1)", background: "rgba(0,0,0,0.3)" }}>
+      <div className="grid grid-cols-7" style={{ borderBottom: "1px solid rgba(16, 185, 129, 0.2)", background: "rgba(0, 0, 0, 0.4)" }}>
         {weekDays.map((day) => (
           <div key={day} className="py-4 text-center">
-            <span className="text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: "rgba(52, 211, 153, 0.5)" }}>
+            <span className="text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: "#10b981" }}>
               {day}
             </span>
           </div>
@@ -64,33 +64,33 @@ export function CalendarGrid({ currentMonth, bookings, selectedHallId, onSelectB
           const lunchBooking = dayBookings.find(b => b.slot === "lunch");
           const dinnerBooking = dayBookings.find(b => b.slot === "dinner");
 
-          return (
-            <div
-              key={idx}
-              className="relative"
-              style={{
-                borderRight: "1px solid rgba(52, 211, 153, 0.07)",
-                borderBottom: "1px solid rgba(52, 211, 153, 0.07)",
-                opacity: isCurrentMonth ? 1 : 0.25,
-              }}
-            >
-              {/* Today highlight */}
-              {isToday && (
-                <div className="absolute inset-0 pointer-events-none" style={{ background: "rgba(52, 211, 153, 0.04)" }} />
-              )}
+           return (
+             <div
+               key={idx}
+               className="relative"
+               style={{
+                 borderRight: "1px solid rgba(16, 185, 129, 0.15)",
+                 borderBottom: "1px solid rgba(16, 185, 129, 0.15)",
+                 opacity: isCurrentMonth ? 1 : 0.3,
+               }}
+             >
+               {/* Today highlight */}
+               {isToday && (
+                 <div className="absolute inset-0 pointer-events-none" style={{ background: "rgba(16, 185, 129, 0.08)" }} />
+               )}
 
-              {/* Day Number */}
-              <div className="absolute top-2.5 left-3 z-20 pointer-events-none">
-                <span
-                  className="font-bold text-sm"
-                  style={{ color: isToday ? "#34d399" : "rgba(255,255,255,0.75)" }}
-                >
-                  {day.date()}
-                </span>
-                {isToday && (
-                  <div className="h-0.5 w-4 rounded-full mt-0.5" style={{ background: "#34d399", boxShadow: "0 0 6px rgba(52,211,153,0.6)" }} />
-                )}
-              </div>
+               {/* Day Number */}
+               <div className="absolute top-2.5 left-3 z-20 pointer-events-none">
+                 <span
+                   className="font-bold text-sm"
+                   style={{ color: isToday ? "#10b981" : "rgba(255,255,255,0.85)" }}
+                 >
+                   {day.date()}
+                 </span>
+                 {isToday && (
+                   <div className="h-0.5 w-4 rounded-full mt-0.5" style={{ background: "#10b981", boxShadow: "0 0 8px rgba(16,185,129,0.8)" }} />
+                 )}
+               </div>
 
               {/* Slots */}
               <div className="absolute inset-0 grid grid-rows-2 mt-8">
@@ -117,9 +117,9 @@ function SlotCell({ slot, booking, onClick }: SlotCellProps) {
   const isPending = booking?.status === "pending";
 
   const bgStyle = isApproved
-    ? { background: "rgba(52, 211, 153, 0.12)", border: "1px solid rgba(52, 211, 153, 0.25)" }
+    ? { background: "linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(16, 185, 129, 0.15) 100%)", border: "1.5px solid rgba(16, 185, 129, 0.5)" }
     : isPending
-    ? { background: "rgba(251, 191, 36, 0.1)", border: "1px solid rgba(251, 191, 36, 0.25)" }
+    ? { background: "linear-gradient(135deg, rgba(251, 191, 36, 0.25) 0%, rgba(251, 191, 36, 0.15) 100%)", border: "1.5px solid rgba(251, 191, 36, 0.5)" }
     : {};
 
   return (
@@ -128,7 +128,7 @@ function SlotCell({ slot, booking, onClick }: SlotCellProps) {
       disabled={!isOccupied}
       className={cn(
         "relative w-full h-full flex flex-col justify-end p-2 text-left overflow-hidden transition-all duration-300",
-        isOccupied ? "cursor-pointer group" : "cursor-default"
+        isOccupied ? "cursor-pointer group hover:scale-105" : "cursor-default"
       )}
     >
       {/* Slot background */}
@@ -136,8 +136,13 @@ function SlotCell({ slot, booking, onClick }: SlotCellProps) {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="absolute inset-x-1 inset-y-0.5 rounded-lg transition-all duration-300 group-hover:brightness-125"
-          style={{ ...bgStyle }}
+          className="absolute inset-x-1 inset-y-0.5 rounded-lg transition-all duration-300 group-hover:shadow-lg"
+          style={{ 
+            ...bgStyle,
+            boxShadow: isApproved 
+              ? "0 0 12px rgba(16,185,129,0.3)" 
+              : "0 0 12px rgba(251,191,36,0.3)"
+          }}
         />
       )}
 
@@ -145,23 +150,23 @@ function SlotCell({ slot, booking, onClick }: SlotCellProps) {
         {/* Slot indicator */}
         <div className="flex items-center gap-1.5">
           <div
-            className="h-1.5 w-1.5 rounded-full"
+            className="h-2 w-2 rounded-full"
             style={{
               background: isApproved
-                ? "#34d399"
+                ? "#10b981"
                 : isPending
                 ? "#fbbf24"
                 : "rgba(255,255,255,0.1)",
               boxShadow: isApproved
-                ? "0 0 6px rgba(52,211,153,0.7)"
+                ? "0 0 8px rgba(16,185,129,0.9)"
                 : isPending
-                ? "0 0 6px rgba(251,191,36,0.7)"
+                ? "0 0 8px rgba(251,191,36,0.9)"
                 : "none",
             }}
           />
           <span
             className="text-[8px] font-bold uppercase tracking-[0.2em]"
-            style={{ color: isOccupied ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.15)" }}
+            style={{ color: isOccupied ? (isApproved ? "#10b981" : "#fbbf24") : "rgba(255,255,255,0.2)" }}
           >
             {slot}
           </span>
@@ -172,8 +177,8 @@ function SlotCell({ slot, booking, onClick }: SlotCellProps) {
           <motion.p
             initial={{ opacity: 0, y: 3 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-[10px] font-semibold truncate leading-tight"
-            style={{ color: "rgba(255,255,255,0.9)" }}
+            className="text-[10px] font-bold truncate leading-tight"
+            style={{ color: isApproved ? "#10b981" : "#fbbf24" }}
           >
             {booking!.customerName.split(" ")[0]} · {booking!.eventType}
           </motion.p>

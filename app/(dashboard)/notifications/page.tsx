@@ -1,5 +1,5 @@
 import { NotificationsView } from "@/components/notifications/notifications-view";
-import { PageHeader } from "@/components/shared/page-header";
+import { MaterialPageHeader, MaterialPageContainer } from "@/components/material";
 import { requireAdminUser } from "@/lib/auth/session";
 import { getNotifications } from "@/lib/supabase/data";
 
@@ -8,13 +8,12 @@ export default async function NotificationsPage() {
   const notifications = await getNotifications(user);
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Inbox"
+    <MaterialPageContainer>
+      <MaterialPageHeader
         title="Notifications"
-        description="Track booking approvals, payment confirmations, and upcoming event reminders."
+        subtitle="Track booking approvals, payment confirmations, and upcoming event reminders."
       />
       <NotificationsView notifications={notifications} />
-    </div>
+    </MaterialPageContainer>
   );
 }

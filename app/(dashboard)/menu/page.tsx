@@ -2,7 +2,7 @@ import { requireAdminUser } from "@/lib/auth/session";
 import { getVenues } from "@/lib/supabase/data";
 import { getHallMenuData } from "@/app/actions/menu-actions";
 import { MenuManagementView } from "@/components/menu/menu-management-view";
-import { PageHeader } from "@/components/shared/page-header";
+import { MaterialPageHeader, MaterialPageContainer } from "@/components/material";
 
 export default async function MenuPage({
   searchParams,
@@ -20,18 +20,16 @@ export default async function MenuPage({
     : { categories: [], items: [], packages: [] };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Culinary Experience"
+    <MaterialPageContainer>
+      <MaterialPageHeader
         title="Menu Management"
-        description="Craft your dishes, group them into categories, and build dynamic packages with slots."
+        subtitle="Culinary management - configure dishes, categories, and meal packages."
       />
-      
-      <MenuManagementView 
+      <MenuManagementView
         venues={venues}
-        selectedVenueId={selectedVenueId}
+        selectedVenueId={selectedVenueId || ""}
         menuData={menuData}
       />
-    </div>
+    </MaterialPageContainer>
   );
 }

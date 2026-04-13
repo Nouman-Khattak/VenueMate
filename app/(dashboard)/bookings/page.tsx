@@ -1,5 +1,5 @@
 import { BookingManagementView } from "@/components/bookings/booking-management-view";
-import { PageHeader } from "@/components/shared/page-header";
+import { MaterialPageHeader, MaterialPageContainer } from "@/components/material";
 import { requireAdminUser } from "@/lib/auth/session";
 import { getBookings, getHalls, getPayments } from "@/lib/supabase/data";
 
@@ -12,13 +12,16 @@ export default async function BookingsPage() {
   ]);
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Requests"
+    <MaterialPageContainer>
+      <MaterialPageHeader
         title="Booking Management"
-        description="Review incoming requests, lock slots safely, and record deposit payments."
+        subtitle="Review incoming requests, lock slots safely, and record deposit payments."
       />
-      <BookingManagementView bookings={bookings} halls={halls} payments={payments} />
-    </div>
+      <BookingManagementView
+        bookings={bookings}
+        halls={halls}
+        payments={payments}
+      />
+    </MaterialPageContainer>
   );
 }

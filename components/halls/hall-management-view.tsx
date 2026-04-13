@@ -46,6 +46,24 @@ export function HallManagementView({
   venues
 }: HallManagementViewProps) {
   const [editingHall, setEditingHall] = useState<Hall | null>(null);
+  const [selectedVenueId, setSelectedVenueId] = useState<string | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  // Filter halls by selected venue
+  const filteredHalls = selectedVenueId
+    ? halls.filter(hall => hall.venueId === selectedVenueId)
+    : halls;
+
+  const handleEditSubmit = async (formData: FormData) => {
+    try {
+      setEditError(null);
+      await updateHallAction(formData);
+      setEditingHall(null);
+    } catch (err: any) {
+      setEditError(err.message || "Failed to update hall");
+    }
+  };
+
   return (
     <motion.div 
       variants={container}
@@ -65,17 +83,56 @@ export function HallManagementView({
           </div>
         </div>
 
+        {/* Venue Filter */}
+        <div className="flex flex-wrap gap-2 items-center">
+          <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">Filter by:</span>
+          <button
+            onClick={() => setSelectedVenueId(null)}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all border ${
+              selectedVenueId === null
+                ? 'bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20'
+                : 'border-border/40 bg-muted/30 text-muted-foreground hover:bg-muted/60 hover:border-primary/40'
+            }`}
+          >
+            All Venues
+          </button>
+          {venues.map((venue) => (
+            <button
+              key={venue.id}
+              onClick={() => setSelectedVenueId(venue.id)}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all border ${
+                selectedVenueId === venue.id
+                  ? 'bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20'
+                  : 'border-border/40 bg-muted/30 text-muted-foreground hover:bg-muted/60 hover:border-primary/40'
+              }`}
+            >
+              {venue.name}
+            </button>
+          ))}
+        </div>
+
+         {/* Count Info */}
+         {selectedVenueId && (
+           <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-sm text-muted-foreground">
+             <span className="font-semibold text-foreground">{filteredHalls.length}</span> hall{filteredHalls.length !== 1 ? 's' : ''} in {venues.find(v => v.id === selectedVenueId)?.name}
+           </div>
+         )}
+
         <div className="grid gap-6">
-          {halls.length === 0 ? (
+          {filteredHalls.length === 0 ? (
             <div className="rounded-[3rem] border-2 border-dashed border-border/40 p-16 text-center bg-card/30 backdrop-blur-md">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 text-primary mb-6 shadow-inner">
                 <Plus size={40} />
               </div>
               <h3 className="text-2xl font-bold text-foreground font-playfair">No halls found</h3>
-              <p className="text-sm text-muted-foreground mt-2 max-w-xs mx-auto">Create your first room using the management tools below.</p>
+              <p className="text-sm text-muted-foreground mt-2 max-w-xs mx-auto">
+                {selectedVenueId 
+                  ? 'No halls in this venue yet. Create your first room using the management tools below.'
+                  : 'Create your first room using the management tools below.'}
+              </p>
             </div>
           ) : (
-            halls.map((hall) => {
+            filteredHalls.map((hall) => {
               const venue = venues.find(v => v.id === hall.venueId);
               return (
                 <motion.article
@@ -172,14 +229,16 @@ export function HallManagementView({
               </div>
 
               <form 
-                action={async (formData) => {
-                  await updateHallAction(formData);
-                  setEditingHall(null);
-                }} 
+                action={handleEditSubmit}
                 className="space-y-8"
               >
                 <input type="hidden" name="hallId" value={editingHall.id} />
                 
+                {editError && (
+                  <div className="p-4 rounded-xl bg-red-50 border border-red-200 dark:bg-red-900/20 dark:border-red-500/30">
+                    <p className="text-sm font-semibold text-red-700 dark:text-red-400">{editError}</p>
+                  </div>
+                )}
                 <div className="grid gap-8 md:grid-cols-2">
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80 ml-1">Parent Location</label>
@@ -268,10 +327,21 @@ export function HallManagementView({
 }
 
 function HallForms({ venues }: { venues: Venue[] }) {
+  const [createError, setCreateError] = useState<string | null>(null);
+
+  const handleCreateSubmit = async (formData: FormData) => {
+    try {
+      setCreateError(null);
+      await createHallAction(formData);
+    } catch (err: any) {
+      setCreateError(err.message || "Failed to create hall");
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Create Hall Form */}
-      <form action={createHallAction} className="rounded-[2.5rem] border border-primary/20 bg-card p-8 shadow-elegant lg:glass-panel">
+      <form action={handleCreateSubmit} className="rounded-[2.5rem] border border-primary/20 bg-card p-8 shadow-elegant lg:glass-panel">
         <div className="mb-8 flex items-center justify-between">
           <div>
             <h3 className="text-xl font-bold tracking-tight text-foreground font-playfair">Initialize space</h3>
@@ -281,6 +351,12 @@ function HallForms({ venues }: { venues: Venue[] }) {
             <Plus size={24} strokeWidth={3} />
           </div>
         </div>
+
+        {createError && (
+          <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 dark:bg-red-900/20 dark:border-red-500/30">
+            <p className="text-sm font-semibold text-red-700 dark:text-red-400">{createError}</p>
+          </div>
+        )}
 
         <div className="space-y-5">
           <div className="space-y-1.5">
