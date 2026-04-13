@@ -1,3 +1,5 @@
+@import "../styles/material-design-vars.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -81,6 +83,283 @@
   }
   .glass-card {
     @apply bg-card/40 backdrop-blur-xl border border-border/20 shadow-sm transition-all duration-500 hover:shadow-xl hover:border-secondary/20;
+  }
+
+  /* Material Design Typography Utilities */
+  .md-display-large {
+    font-size: var(--md-display-large-size);
+    line-height: var(--md-display-large-height);
+    font-weight: var(--md-display-large-weight);
+    letter-spacing: var(--md-display-large-letter-spacing);
+  }
+
+  .md-display-medium {
+    font-size: var(--md-display-medium-size);
+    line-height: var(--md-display-medium-height);
+    font-weight: var(--md-display-medium-weight);
+    letter-spacing: var(--md-display-medium-letter-spacing);
+  }
+
+  .md-display-small {
+    font-size: var(--md-display-small-size);
+    line-height: var(--md-display-small-height);
+    font-weight: var(--md-display-small-weight);
+    letter-spacing: var(--md-display-small-letter-spacing);
+  }
+
+  .md-headline-large {
+    font-size: var(--md-headline-large-size);
+    line-height: var(--md-headline-large-height);
+    font-weight: var(--md-headline-large-weight);
+    letter-spacing: var(--md-headline-large-letter-spacing);
+  }
+
+  .md-headline-medium {
+    font-size: var(--md-headline-medium-size);
+    line-height: var(--md-headline-medium-height);
+    font-weight: var(--md-headline-medium-weight);
+    letter-spacing: var(--md-headline-medium-letter-spacing);
+  }
+
+  .md-headline-small {
+    font-size: var(--md-headline-small-size);
+    line-height: var(--md-headline-small-height);
+    font-weight: var(--md-headline-small-weight);
+    letter-spacing: var(--md-headline-small-letter-spacing);
+  }
+
+  .md-title-large {
+    font-size: var(--md-title-large-size);
+    line-height: var(--md-title-large-height);
+    font-weight: var(--md-title-large-weight);
+    letter-spacing: var(--md-title-large-letter-spacing);
+  }
+
+  .md-title-medium {
+    font-size: var(--md-title-medium-size);
+    line-height: var(--md-title-medium-height);
+    font-weight: var(--md-title-medium-weight);
+    letter-spacing: var(--md-title-medium-letter-spacing);
+  }
+
+  .md-title-small {
+    font-size: var(--md-title-small-size);
+    line-height: var(--md-title-small-height);
+    font-weight: var(--md-title-small-weight);
+    letter-spacing: var(--md-title-small-letter-spacing);
+  }
+
+  .md-body-large {
+    font-size: var(--md-body-large-size);
+    line-height: var(--md-body-large-height);
+    font-weight: var(--md-body-large-weight);
+    letter-spacing: var(--md-body-large-letter-spacing);
+  }
+
+  .md-body-medium {
+    font-size: var(--md-body-medium-size);
+    line-height: var(--md-body-medium-height);
+    font-weight: var(--md-body-medium-weight);
+    letter-spacing: var(--md-body-medium-letter-spacing);
+  }
+
+  .md-body-small {
+    font-size: var(--md-body-small-size);
+    line-height: var(--md-body-small-height);
+    font-weight: var(--md-body-small-weight);
+    letter-spacing: var(--md-body-small-letter-spacing);
+  }
+
+  .md-label-large {
+    font-size: var(--md-label-large-size);
+    line-height: var(--md-label-large-height);
+    font-weight: var(--md-label-large-weight);
+    letter-spacing: var(--md-label-large-letter-spacing);
+  }
+
+  .md-label-medium {
+    font-size: var(--md-label-medium-size);
+    line-height: var(--md-label-medium-height);
+    font-weight: var(--md-label-medium-weight);
+    letter-spacing: var(--md-label-medium-letter-spacing);
+  }
+
+  .md-label-small {
+    font-size: var(--md-label-small-size);
+    line-height: var(--md-label-small-height);
+    font-weight: var(--md-label-small-weight);
+    letter-spacing: var(--md-label-small-letter-spacing);
+  }
+
+  /* Material Design Color Utilities */
+  .md-bg-surface {
+    background-color: hsl(var(--md-surface));
+  }
+
+  .md-bg-surface-dim {
+    background-color: hsl(var(--md-surface-dim));
+  }
+
+  .md-bg-surface-bright {
+    background-color: hsl(var(--md-surface-bright));
+  }
+
+  .md-bg-surface-container {
+    background-color: hsl(var(--md-surface-container));
+  }
+
+  .md-bg-surface-container-high {
+    background-color: hsl(var(--md-surface-container-high));
+  }
+
+  .md-bg-primary {
+    background-color: hsl(var(--md-primary));
+  }
+
+  .md-bg-secondary {
+    background-color: hsl(var(--md-secondary));
+  }
+
+  .md-bg-tertiary {
+    background-color: hsl(var(--md-tertiary));
+  }
+
+  .md-bg-error {
+    background-color: hsl(var(--md-error));
+  }
+
+  .md-text-primary {
+    color: hsl(var(--md-primary));
+  }
+
+  .md-text-secondary {
+    color: hsl(var(--md-secondary));
+  }
+
+  .md-text-tertiary {
+    color: hsl(var(--md-tertiary));
+  }
+
+  .md-text-error {
+    color: hsl(var(--md-error));
+  }
+
+  .md-text-on-surface {
+    color: hsl(var(--md-on-surface));
+  }
+
+  .md-text-on-surface-variant {
+    color: hsl(var(--md-on-surface-variant));
+  }
+
+  /* Material Design Elevation/Shadow Utilities */
+  .md-elevation-0 {
+    box-shadow: var(--md-elevation-0);
+  }
+
+  .md-elevation-1 {
+    box-shadow: var(--md-elevation-1);
+  }
+
+  .md-elevation-2 {
+    box-shadow: var(--md-elevation-2);
+  }
+
+  .md-elevation-3 {
+    box-shadow: var(--md-elevation-3);
+  }
+
+  .md-elevation-4 {
+    box-shadow: var(--md-elevation-4);
+  }
+
+  .md-elevation-5 {
+    box-shadow: var(--md-elevation-5);
+  }
+
+  /* Material Design Shape/Border Radius Utilities */
+  .md-rounded-none {
+    border-radius: var(--md-shape-none);
+  }
+
+  .md-rounded-xs {
+    border-radius: var(--md-shape-extra-small);
+  }
+
+  .md-rounded-sm {
+    border-radius: var(--md-shape-small);
+  }
+
+  .md-rounded-md {
+    border-radius: var(--md-shape-medium);
+  }
+
+  .md-rounded-lg {
+    border-radius: var(--md-shape-large);
+  }
+
+  .md-rounded-xl {
+    border-radius: var(--md-shape-extra-large);
+  }
+
+  .md-rounded-full {
+    border-radius: var(--md-shape-full);
+  }
+
+  /* Material Design Animation/Motion Utilities */
+  .md-transition-standard {
+    transition: all var(--md-duration-medium-2) var(--md-easing-standard);
+  }
+
+  .md-transition-emphasized {
+    transition: all var(--md-duration-medium-2) var(--md-easing-emphasized);
+  }
+
+  .md-transition-decelerate {
+    transition: all var(--md-duration-medium-2) var(--md-easing-decelerate);
+  }
+
+  .md-transition-accelerate {
+    transition: all var(--md-duration-medium-2) var(--md-easing-accelerate);
+  }
+
+  /* Ripple effect for Material buttons */
+  .md-ripple {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .md-ripple::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: hsl(var(--md-state-activated));
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .md-ripple:active::after {
+    width: 300px;
+    height: 300px;
+    animation: md-ripple-animation 0.6s ease-out;
+  }
+
+  @keyframes md-ripple-animation {
+    to {
+      width: 0;
+      height: 0;
+      opacity: 0;
+    }
+  }
+
+  /* Material Design Focus Visible State */
+  .md-focus-ring:focus-visible {
+    outline: 3px solid hsl(var(--md-primary));
+    outline-offset: 2px;
   }
 }
 

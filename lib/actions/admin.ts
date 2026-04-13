@@ -182,95 +182,113 @@ export async function updateVenueAction(prevState: any, formData: FormData) {
 }
 
 export async function createHallAction(formData: FormData) {
-  const user = await requireAdminUser();
-  const parsed = hallSchema.safeParse({
-    venueId: formData.get("venueId"),
-    name: formData.get("name"),
-    capacity: formData.get("capacity"),
-    hallRent: formData.get("hallRent"),
-    status: formData.get("status")
-  });
+  try {
+    const user = await requireAdminUser();
+    const parsed = hallSchema.safeParse({
+      venueId: formData.get("venueId"),
+      name: formData.get("name"),
+      capacity: formData.get("capacity"),
+      hallRent: formData.get("hallRent"),
+      status: formData.get("status")
+    });
 
-  if (!parsed.success) {
-    revalidatePath("/halls");
-    return;
-  }
+    if (!parsed.success) {
+      console.error("Validation error:", parsed.error.flatten());
+      revalidatePath("/halls");
+      throw new Error(`Validation failed: ${Object.values(parsed.error.flatten().fieldErrors).flat().join(", ")}`);
+    }
 
-  const supabase = await createClient();
+    const supabase = await createClient();
 
-  // Security check: Verify user owns the venue
-  if (user.role === "owner") {
-    const { data: venue } = await supabase
-      .from("venues")
-      .select("id")
-      .eq("id", parsed.data.venueId)
-      .eq("owner_id", user.id)
-      .single();
-    if (!venue) throw new Error("Unauthorized");
-  }
+    // Security check: Verify user owns the venue
+    if (user.role === "owner") {
+      const { data: venue } = await supabase
+        .from("venues")
+        .select("id")
+        .eq("id", parsed.data.venueId)
+        .eq("owner_id", user.id)
+        .single();
+      if (!venue) throw new Error("Unauthorized: You don't own this venue");
+    }
 
-  const { error } = await supabase.from("halls").insert({
-    venue_id: parsed.data.venueId,
-    name: parsed.data.name,
-    capacity: parsed.data.capacity,
-    hall_rent: parsed.data.hallRent,
-    status: parsed.data.status
-  });
-
-  if (error) throw error;
-
-  revalidatePath("/halls");
-}
-
-export async function updateHallAction(formData: FormData) {
-  const user = await requireAdminUser();
-  const hallId = formData.get("hallId") as string;
-  if (!hallId) throw new Error("Hall ID is required");
-
-  const parsed = hallSchema.safeParse({
-    venueId: formData.get("venueId"),
-    name: formData.get("name"),
-    capacity: formData.get("capacity"),
-    hallRent: formData.get("hallRent"),
-    status: formData.get("status")
-  });
-
-  if (!parsed.success) {
-    revalidatePath("/halls");
-    return;
-  }
-
-  const supabase = await createClient();
-
-  // 1. Fetch existing hall to verify ownership
-  const { data: existingHall, error: fetchError } = await supabase
-    .from("halls")
-    .select("*, venues!inner(owner_id)")
-    .eq("id", hallId)
-    .single();
-
-  if (fetchError || !existingHall) throw new Error("Hall not found");
-
-  // Multi-tenant check
-  if (user.role === "owner" && existingHall.venues.owner_id !== user.id) {
-    throw new Error("Unauthorized");
-  }
-
-  // 2. Perform Update
-  const { error } = await supabase
-    .from("halls")
-    .update({
+    const { error } = await supabase.from("halls").insert({
       venue_id: parsed.data.venueId,
       name: parsed.data.name,
       capacity: parsed.data.capacity,
       hall_rent: parsed.data.hallRent,
       status: parsed.data.status
-    })
-    .eq("id", hallId);
+    });
 
-  if (error) throw error;
+    if (error) {
+      console.error("Database error:", error);
+      throw new Error(`Failed to create hall: ${error.message}`);
+    }
 
-  revalidatePath("/halls");
+    revalidatePath("/halls");
+  } catch (err: any) {
+    console.error("createHallAction error:", err);
+    throw err;
+  }
+}
+
+export async function updateHallAction(formData: FormData) {
+  try {
+    const user = await requireAdminUser();
+    const hallId = formData.get("hallId") as string;
+    if (!hallId) throw new Error("Hall ID is required");
+
+    const parsed = hallSchema.safeParse({
+      venueId: formData.get("venueId"),
+      name: formData.get("name"),
+      capacity: formData.get("capacity"),
+      hallRent: formData.get("hallRent"),
+      status: formData.get("status")
+    });
+
+    if (!parsed.success) {
+      console.error("Validation error:", parsed.error.flatten());
+      revalidatePath("/halls");
+      throw new Error(`Validation failed: ${Object.values(parsed.error.flatten().fieldErrors).flat().join(", ")}`);
+    }
+
+    const supabase = await createClient();
+
+    // 1. Fetch existing hall to verify ownership
+    const { data: existingHall, error: fetchError } = await supabase
+      .from("halls")
+      .select("*, venues!inner(owner_id)")
+      .eq("id", hallId)
+      .single();
+
+    if (fetchError || !existingHall) throw new Error("Hall not found");
+
+    // Multi-tenant check
+    if (user.role === "owner" && existingHall.venues.owner_id !== user.id) {
+      throw new Error("Unauthorized: You don't own this hall");
+    }
+
+    // 2. Perform Update
+    const { error } = await supabase
+      .from("halls")
+      .update({
+        venue_id: parsed.data.venueId,
+        name: parsed.data.name,
+        capacity: parsed.data.capacity,
+        hall_rent: parsed.data.hallRent,
+        status: parsed.data.status
+      })
+      .eq("id", hallId);
+
+    if (error) {
+      console.error("Database error:", error);
+      throw new Error(`Failed to update hall: ${error.message}`);
+    }
+
+    revalidatePath("/halls");
+  } catch (err: any) {
+    console.error("updateHallAction error:", err);
+    throw err;
+  }
 }
 
 export async function createMenuPackageAction(formData: FormData) {
@@ -556,4 +574,61 @@ export async function verifyPaymentSubmissionAction(formData: FormData) {
 
   revalidatePath("/bookings");
   revalidatePath("/dashboard");
+}
+
+export async function updateOwnerProfileAction(formData: FormData) {
+  try {
+    const user = await requireAdminUser();
+
+    // Only owners can update their own profile
+    if (user.role !== "owner") {
+      throw new Error("Only venue owners can update this information");
+    }
+
+    const fullName = formData.get("fullName") as string;
+    const phoneNumber = formData.get("phoneNumber") as string;
+    const businessName = formData.get("businessName") as string;
+    const businessAddress = formData.get("businessAddress") as string;
+    const city = formData.get("city") as string;
+    const companyRegistration = formData.get("companyRegistration") as string;
+
+    // Validation
+    if (!fullName || fullName.trim().length < 2) {
+      throw new Error("Full name must be at least 2 characters");
+    }
+
+    if (!phoneNumber || phoneNumber.trim().length < 10) {
+      throw new Error("Phone number must be at least 10 digits");
+    }
+
+    if (!businessName || businessName.trim().length < 2) {
+      throw new Error("Business name must be at least 2 characters");
+    }
+
+    const supabase = await createClient();
+
+    // Update admin_users table
+    const { error } = await supabase
+      .from("admin_users")
+      .update({
+        full_name: fullName.trim(),
+        phone_number: phoneNumber.trim(),
+        business_name: businessName.trim(),
+        business_address: businessAddress?.trim() || null,
+        city: city?.trim() || null,
+        company_registration: companyRegistration?.trim() || null
+      })
+      .eq("id", user.id);
+
+    if (error) {
+      console.error("Database error:", error);
+      throw new Error(`Failed to update profile: ${error.message}`);
+    }
+
+    revalidatePath("/settings");
+    return { success: true };
+  } catch (err: any) {
+    console.error("updateOwnerProfileAction error:", err);
+    throw err;
+  }
 }

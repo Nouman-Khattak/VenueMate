@@ -36,6 +36,10 @@ export interface AdminUser {
   fullName: string;
   role: AdminRole;
   phoneNumber?: string;
+  businessName?: string;
+  businessAddress?: string;
+  city?: string;
+  companyRegistration?: string;
   isActive: boolean;
   createdAt: string;
 }
