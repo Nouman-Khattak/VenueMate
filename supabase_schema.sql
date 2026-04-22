@@ -341,25 +341,51 @@ ALTER TABLE public.decor_packages ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Decor packages are publicly viewable" ON public.decor_packages;
 DROP POLICY IF EXISTS "Owners manage own decor packages" ON public.decor_packages;
+DROP POLICY IF EXISTS "Owners insert own decor packages" ON public.decor_packages;
+DROP POLICY IF EXISTS "Owners update own decor packages" ON public.decor_packages;
+DROP POLICY IF EXISTS "Owners delete own decor packages" ON public.decor_packages;
 
 CREATE POLICY "Decor packages are publicly viewable" ON public.decor_packages
 FOR SELECT USING (TRUE);
 
-CREATE POLICY "Owners manage own decor packages" ON public.decor_packages
-FOR ALL USING (
+CREATE POLICY "Owners insert own decor packages" ON public.decor_packages
+FOR INSERT TO authenticated
+WITH CHECK (
     EXISTS (
         SELECT 1
-        FROM public.venues
-        WHERE venues.id = decor_packages.venue_id
-          AND venues.owner_id = auth.uid()
+        FROM public.venues AS venue
+        WHERE venue.id = decor_packages.venue_id
+          AND venue.owner_id = auth.uid()
+    )
+);
+
+CREATE POLICY "Owners update own decor packages" ON public.decor_packages
+FOR UPDATE TO authenticated
+USING (
+    EXISTS (
+        SELECT 1
+        FROM public.venues AS venue
+        WHERE venue.id = decor_packages.venue_id
+          AND venue.owner_id = auth.uid()
     )
 )
 WITH CHECK (
     EXISTS (
         SELECT 1
-        FROM public.venues
-        WHERE venues.id = decor_packages.venue_id
-          AND venues.owner_id = auth.uid()
+        FROM public.venues AS venue
+        WHERE venue.id = decor_packages.venue_id
+          AND venue.owner_id = auth.uid()
+    )
+);
+
+CREATE POLICY "Owners delete own decor packages" ON public.decor_packages
+FOR DELETE TO authenticated
+USING (
+    EXISTS (
+        SELECT 1
+        FROM public.venues AS venue
+        WHERE venue.id = decor_packages.venue_id
+          AND venue.owner_id = auth.uid()
     )
 );
 

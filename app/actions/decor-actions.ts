@@ -7,6 +7,18 @@ import { decorPackageSchema } from "@/lib/schemas/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { DecorPackage } from "@/types";
 
+function getDecorActionErrorMessage(error: unknown, fallback: string) {
+  if (!(error instanceof Error)) {
+    return fallback;
+  }
+
+  if (error.message.toLowerCase().includes("row-level security")) {
+    return "Unable to save decor package. Please confirm the selected venue belongs to your owner account and the latest decor RLS migration has been applied.";
+  }
+
+  return error.message || fallback;
+}
+
 async function uploadDecorImage(
   supabase: Awaited<ReturnType<typeof createClient>>,
   venueId: string,
@@ -93,7 +105,9 @@ export async function createDecorPackageAction(formData: FormData) {
     return { success: true };
   } catch (error: any) {
     console.error("Decor action error:", error);
-    return { error: error.message || "Failed to create decor package" };
+    return {
+      error: getDecorActionErrorMessage(error, "Failed to create decor package"),
+    };
   }
 }
 
@@ -167,7 +181,9 @@ export async function updateDecorPackageAction(formData: FormData) {
     return { success: true };
   } catch (error: any) {
     console.error("Decor action error:", error);
-    return { error: error.message || "Failed to update decor package" };
+    return {
+      error: getDecorActionErrorMessage(error, "Failed to update decor package"),
+    };
   }
 }
 
@@ -209,7 +225,9 @@ export async function deleteDecorPackageAction(formData: FormData) {
     return { success: true };
   } catch (error: any) {
     console.error("Decor action error:", error);
-    return { error: error.message || "Failed to delete decor package" };
+    return {
+      error: getDecorActionErrorMessage(error, "Failed to delete decor package"),
+    };
   }
 }
 
