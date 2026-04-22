@@ -15,18 +15,24 @@ import {
 
 import { createClient } from "@/lib/supabase/client";
 import { Logo } from "@/components/shared/logo";
+import { ADMIN_ROLES } from "@/types";
 
 interface LoginFormProps {
   nextPath: string;
 }
 
-type RoleMode = "admin" | "owner";
+const ROLE_MODES = {
+  ADMIN: "admin",
+  OWNER: "owner"
+} as const;
+
+type RoleMode = (typeof ROLE_MODES)[keyof typeof ROLE_MODES];
 
 export function LoginForm({ nextPath }: LoginFormProps) {
   const router = useRouter();
   const supabase = createClient();
 
-  const [mode, setMode] = useState<RoleMode>("admin");
+  const [mode, setMode] = useState<RoleMode>(ROLE_MODES.ADMIN);
   const [email, setEmail] = useState("admin@venuemate.pk");
   const [password, setPassword] = useState("Password123!");
   const [error, setError] = useState("");
@@ -34,7 +40,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
 
   // Update default email when mode changes
   useEffect(() => {
-    if (mode === "admin") {
+    if (mode === ROLE_MODES.ADMIN) {
       setEmail("admin@venuemate.pk");
     } else {
       setEmail("owner@venuemate.pk");
@@ -69,13 +75,13 @@ export function LoginForm({ nextPath }: LoginFormProps) {
 
       // role map for validation
       const roleMap: Record<RoleMode, string> = {
-        admin: "super_admin",
-        owner: "owner",
+        admin: ADMIN_ROLES.SUPER_ADMIN,
+        owner: ADMIN_ROLES.OWNER,
       };
 
       if (profile.role !== roleMap[mode]) {
         await supabase.auth.signOut();
-        const roleLabel = mode === "admin" ? "Super Admin" : "Hall Owner";
+        const roleLabel = mode === ROLE_MODES.ADMIN ? "Super Admin" : "Hall Owner";
         throw new Error(`Access denied. This account does not have ${roleLabel} permissions.`);
       }
 
@@ -160,22 +166,22 @@ export function LoginForm({ nextPath }: LoginFormProps) {
               className="absolute inset-y-1.5 rounded-xl bg-card shadow-lg ring-1 ring-border/50"
               initial={false}
               animate={{
-                left: mode === "admin" ? "6px" : "50%",
+                left: mode === ROLE_MODES.ADMIN ? "6px" : "50%",
                 width: "calc(50% - 6px)"
               }}
               transition={{ type: "spring", bounce: 0.18, duration: 0.4 }}
             />
             
             <button
-              onClick={() => setMode("admin")}
-              className={`relative z-10 flex flex-1 items-center justify-center gap-2 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors ${mode === "admin" ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
+              onClick={() => setMode(ROLE_MODES.ADMIN)}
+              className={`relative z-10 flex flex-1 items-center justify-center gap-2 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors ${mode === ROLE_MODES.ADMIN ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
             >
               <ShieldCheck size={16} strokeWidth={2.5} />
               Super Admin
             </button>
             <button
-              onClick={() => setMode("owner")}
-              className={`relative z-10 flex flex-1 items-center justify-center gap-2 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors ${mode === "owner" ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
+              onClick={() => setMode(ROLE_MODES.OWNER)}
+              className={`relative z-10 flex flex-1 items-center justify-center gap-2 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors ${mode === ROLE_MODES.OWNER ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
             >
               <Building2 size={16} strokeWidth={2.5} />
               Hall Owner

@@ -7,7 +7,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { getNavigationForRole, workspaceThemes } from "@/lib/constants/navigation";
-import type { AdminUser } from "@/types";
+import { ADMIN_ROLES, type AdminUser } from "@/types";
 import { cn } from "@/lib/utils/cn";
 
 import { Logo } from "@/components/shared/logo";
@@ -108,7 +108,7 @@ export function AppShell({ user, children }: AppShellProps) {
                   <div
                     className={cn(
                       "h-1.5 w-1.5 rounded-full animate-pulse",
-                      user.role === "super_admin" ? "bg-sky-500" : "bg-secondary"
+                      user.role === ADMIN_ROLES.SUPER_ADMIN ? "bg-sky-500" : "bg-secondary"
                     )}
                   />
                   <span className={cn("text-[10px] font-bold uppercase tracking-[0.3em]", workspace.accentText)}>
@@ -188,7 +188,7 @@ function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string 
            )}>
             <div className={cn(
               "h-1 w-1 rounded-full animate-pulse",
-              user.role === "super_admin"
+              user.role === ADMIN_ROLES.SUPER_ADMIN
                 ? "bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.4)]"
                 : "bg-secondary shadow-[0_0_8px_rgba(202,138,4,0.4)]"
             )} />
@@ -226,7 +226,7 @@ function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string 
                     "relative z-10 transition-all duration-500",
                     isActive
                       ? workspace.activeIcon
-                      : user.role === "super_admin"
+                      : user.role === ADMIN_ROLES.SUPER_ADMIN
                         ? "text-muted-foreground/80 group-hover:text-sky-500 group-hover:scale-110"
                         : "text-muted-foreground/80 group-hover:text-secondary group-hover:scale-110"
                   )}
@@ -235,7 +235,7 @@ function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string 
                   "relative z-10 transition-all duration-500",
                   isActive
                     ? workspace.activeItemText
-                    : user.role === "super_admin"
+                    : user.role === ADMIN_ROLES.SUPER_ADMIN
                       ? "text-muted-foreground/80 group-hover:text-sky-500"
                       : "text-muted-foreground/80 group-hover:text-secondary"
                 )}>

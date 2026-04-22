@@ -2,11 +2,12 @@ import { MaterialPageHeader, MaterialPageContainer, MaterialCard, MaterialCardWi
 import { requireAdminUser } from "@/lib/auth/session";
 import { OwnerProfileForm } from "@/components/settings/owner-profile-form";
 import { CardContent } from "@mui/material";
+import { ADMIN_ROLES } from "@/types";
 
 export default async function SettingsPage() {
   const user = await requireAdminUser();
   const subtitle =
-    user.role === "super_admin"
+    user.role === ADMIN_ROLES.SUPER_ADMIN
       ? "Manage your platform admin identity while owner business settings remain isolated in the owner workspace."
       : "Manage admin profile details, role visibility, and notification preferences.";
 
@@ -54,7 +55,7 @@ export default async function SettingsPage() {
       </div>
 
       {/* Owner Profile Section - Only for owners */}
-      {user.role === "owner" && (
+      {user.role === ADMIN_ROLES.OWNER && (
         <div style={{ marginTop: '32px' }}>
           <MaterialCardWithHeader
             title="Business Details"

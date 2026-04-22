@@ -2,7 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { AdminRole, AdminUser } from "@/types";
+import { ADMIN_ROLES, type AdminRole, type AdminUser } from "@/types";
 
 export async function getCurrentAdminUser(): Promise<AdminUser | null> {
   const supabase = await createClient();
@@ -54,7 +54,7 @@ export async function requireAdminUser(): Promise<AdminUser> {
 export async function requireOwnerUser(): Promise<AdminUser> {
   const user = await requireAdminUser();
 
-  if (user.role !== "owner") {
+  if (user.role !== ADMIN_ROLES.OWNER) {
     redirect("/dashboard");
   }
 
@@ -64,7 +64,7 @@ export async function requireOwnerUser(): Promise<AdminUser> {
 export async function requireSuperAdminUser(): Promise<AdminUser> {
   const user = await requireAdminUser();
 
-  if (user.role !== "super_admin") {
+  if (user.role !== ADMIN_ROLES.SUPER_ADMIN) {
     redirect("/dashboard");
   }
 

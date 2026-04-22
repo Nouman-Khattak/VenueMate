@@ -1,4 +1,4 @@
-import type { AdminRole } from "@/types";
+import { ADMIN_ROLES, type AdminRole } from "@/types";
 import {
   Bell,
   Building2,
@@ -102,7 +102,7 @@ export const superAdminNavigation: NavItem[] = [
 ];
 
 export const workspaceThemes: Record<AdminRole, WorkspaceTheme> = {
-  owner: {
+  [ADMIN_ROLES.OWNER]: {
     badge: "Elite System Active",
     eyebrow: "Owner operations",
     title: "Management Suite",
@@ -114,7 +114,7 @@ export const workspaceThemes: Record<AdminRole, WorkspaceTheme> = {
     accentText: "text-secondary",
     pill: "bg-secondary/10 border-secondary/20 text-secondary"
   },
-  super_admin: {
+  [ADMIN_ROLES.SUPER_ADMIN]: {
     badge: "Platform Command",
     eyebrow: "Super admin",
     title: "Control Deck",
@@ -129,5 +129,5 @@ export const workspaceThemes: Record<AdminRole, WorkspaceTheme> = {
 };
 
 export function getNavigationForRole(role: AdminRole): NavItem[] {
-  return role === "super_admin" ? superAdminNavigation : ownerNavigation;
+  return role === ADMIN_ROLES.SUPER_ADMIN ? superAdminNavigation : ownerNavigation;
 }

@@ -11,11 +11,12 @@ import {
   getVenues
 } from "@/lib/supabase/data";
 import { requireAdminUser } from "@/lib/auth/session";
+import { ADMIN_ROLES } from "@/types";
 
 export default async function DashboardPage() {
   const user = await requireAdminUser();
 
-  if (user.role === "super_admin") {
+  if (user.role === ADMIN_ROLES.SUPER_ADMIN) {
     const overview = await getSuperAdminOverview();
 
     return (

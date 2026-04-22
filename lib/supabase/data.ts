@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import type {
+  AdminRole,
   AdminUser,
+  OwnerAccountOnboardingState,
   Booking,
   DailyReport,
   DashboardMetrics,
@@ -15,9 +17,10 @@ import type {
   SuperAdminOverview,
   Venue
 } from "@/types";
+import { ADMIN_ROLES } from "@/types";
 
 function assertOwnerScope(user: AdminUser) {
-  if (user.role !== "owner") {
+  if (user.role !== ADMIN_ROLES.OWNER) {
     throw new Error("Owner scope required");
   }
 }
@@ -25,14 +28,14 @@ function assertOwnerScope(user: AdminUser) {
 function mapOwnerAccount(profile: any): OwnerAccountSummary {
   const venueCount = profile.venues?.length ?? 0;
   const hallCount = profile.venues?.reduce((sum: number, venue: any) => sum + (venue.halls?.length ?? 0), 0) ?? 0;
-  const onboardingState =
+  const onboardingState: OwnerAccountOnboardingState =
     venueCount === 0 ? "account_ready" : hallCount === 0 ? "venue_pending" : "portfolio_ready";
 
   return {
     id: profile.id,
     fullName: profile.full_name,
     email: profile.email,
-    role: profile.role,
+    role: profile.role as AdminRole,
     isActive: profile.is_active,
     createdAt: profile.created_at,
     venueCount,
@@ -307,7 +310,7 @@ export async function getOwnerAccounts(): Promise<OwnerAccountSummary[]> {
   const { data, error } = await supabase
     .from("profiles")
     .select("id, full_name, email, role, is_active, created_at, venues(id, halls(id))")
-    .eq("role", "owner")
+    .eq("role", ADMIN_ROLES.OWNER)
     .order("created_at", { ascending: false });
 
   if (error) throw error;

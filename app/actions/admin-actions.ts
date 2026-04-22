@@ -4,12 +4,13 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { requireAdminUser } from "@/lib/auth/session";
 import { revalidatePath } from "next/cache";
+import { ADMIN_ROLES } from "@/types";
 
 export async function provisionOwnerAction(formData: FormData) {
   try {
     const adminUser = await requireAdminUser();
     
-    if (adminUser.role !== "super_admin") {
+    if (adminUser.role !== ADMIN_ROLES.SUPER_ADMIN) {
       return { error: "Unauthorized. Only Super Admins can provision accounts." };
     }
 
@@ -81,7 +82,7 @@ export async function setOwnerAccountStatusAction(payload: {
   try {
     const adminUser = await requireAdminUser();
 
-    if (adminUser.role !== "super_admin") {
+    if (adminUser.role !== ADMIN_ROLES.SUPER_ADMIN) {
       return { error: "Unauthorized. Only Super Admins can manage owner accounts." };
     }
 
@@ -119,7 +120,7 @@ export async function setOwnerAccountStatusAction(payload: {
       return { error: "Owner account not found." };
     }
 
-    if (profile.role !== "owner") {
+    if (profile.role !== ADMIN_ROLES.OWNER) {
       return { error: "Only owner accounts can be managed from this workspace." };
     }
 
@@ -127,7 +128,7 @@ export async function setOwnerAccountStatusAction(payload: {
       .from("profiles")
       .update({ is_active: payload.isActive })
       .eq("id", payload.ownerId)
-      .eq("role", "owner");
+      .eq("role", ADMIN_ROLES.OWNER);
 
     if (error) {
       return { error: error.message || "Failed to update owner account status." };

@@ -1,4 +1,9 @@
-export type AdminRole = "owner" | "super_admin";
+export const ADMIN_ROLES = {
+  OWNER: "owner",
+  SUPER_ADMIN: "super_admin"
+} as const;
+
+export type AdminRole = (typeof ADMIN_ROLES)[keyof typeof ADMIN_ROLES];
 export type OwnerAccountOnboardingState = "account_ready" | "venue_pending" | "portfolio_ready";
 export type BookingStatus =
   | "pending"
