@@ -168,7 +168,105 @@ export interface DecorPackage {
   description?: string;
   price: number;
   imageUrl?: string;
+  themeType?: string;
+  suitableEventType?: string;
+  basePrice: number;
+  coverImageUrl?: string;
+  shortDescription?: string;
+  status: "active" | "inactive";
+  galleryImages: string[];
+  items: DecorPackageItem[];
+  addons: DecorPackageAddon[];
+  customizationOptions: DecorCustomizationOption[];
   createdAt: string;
+}
+
+export interface DecorItem {
+  id: string;
+  venueId: string;
+  name: string;
+  category: string;
+  description?: string;
+  imageUrl?: string;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export interface DecorPackageItem {
+  id: string;
+  packageId: string;
+  itemId: string;
+  displayOrder: number;
+  includedNote?: string;
+  item: DecorItem;
+}
+
+export interface DecorAddon {
+  id: string;
+  venueId: string;
+  name: string;
+  category: string;
+  description?: string;
+  extraPrice: number;
+  imageUrl?: string;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export interface DecorPackageAddon {
+  id: string;
+  packageId: string;
+  addonId: string;
+  displayOrder: number;
+  addon: DecorAddon;
+}
+
+export type DecorCustomizationOptionType = "select" | "radio" | "text";
+
+export interface DecorCustomizationValue {
+  id: string;
+  optionId: string;
+  valueLabel: string;
+  priceDelta: number;
+  displayOrder: number;
+  isActive: boolean;
+}
+
+export interface DecorCustomizationOption {
+  id: string;
+  packageId: string;
+  optionName: string;
+  optionType: DecorCustomizationOptionType;
+  isRequired: boolean;
+  displayOrder: number;
+  values: DecorCustomizationValue[];
+}
+
+export interface BookingDecorAddon {
+  id: string;
+  addonName: string;
+  category?: string;
+  price: number;
+}
+
+export interface BookingDecorCustomization {
+  id: string;
+  optionName: string;
+  selectedValue: string;
+  priceDelta: number;
+}
+
+export interface BookingDecorSelection {
+  id: string;
+  bookingId: string;
+  decorPackageId?: string;
+  packageName: string;
+  basePrice: number;
+  addonsTotal: number;
+  customizationTotal: number;
+  finalDecorTotal: number;
+  addons: BookingDecorAddon[];
+  customizations: BookingDecorCustomization[];
 }
 
 export interface ExtraService {
@@ -200,6 +298,7 @@ export interface Booking {
   menuPackage?: MenuPackage;
   decorPackageId?: string;
   decorPackage?: DecorPackage;
+  decorSelection?: BookingDecorSelection;
   items?: BookingMenuSelection[];
   extraServiceIds: string[];
   totalPrice: number;

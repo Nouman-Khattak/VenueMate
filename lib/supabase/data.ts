@@ -131,6 +131,28 @@ function mapSubscriptionPlan(row: any): SubscriptionPlan {
   };
 }
 
+function mapDecorPackage(row: any): DecorPackage {
+  return {
+    id: row.id,
+    venueId: row.venue_id,
+    name: row.name,
+    description: row.description,
+    price: Number(row.price ?? row.base_price ?? 0),
+    imageUrl: row.image_url ?? row.cover_image_url,
+    themeType: row.theme_type,
+    suitableEventType: row.suitable_event_type,
+    basePrice: Number(row.base_price ?? row.price ?? 0),
+    coverImageUrl: row.cover_image_url ?? row.image_url,
+    shortDescription: row.short_description ?? row.description,
+    status: row.status ?? "active",
+    galleryImages: row.gallery_images ?? [],
+    items: [],
+    addons: [],
+    customizationOptions: [],
+    createdAt: row.created_at
+  };
+}
+
 export async function getInvoices(user: AdminUser): Promise<Invoice[]> {
   assertOwnerScope(user);
   const supabase = await createClient();
@@ -176,6 +198,11 @@ export async function getInvoiceById(id: string, user: AdminUser): Promise<Invoi
         menu_packages(*),
         decor_packages(*),
         booking_menu_selections(*, menu_items(*)),
+        booking_decor_selections(
+          *,
+          booking_decor_addons(*),
+          booking_decor_customizations(*)
+        ),
         payments(*)
       )
     `)
@@ -296,13 +323,7 @@ export async function getDecorPackages(user: AdminUser): Promise<DecorPackage[]>
   if (error) throw error;
 
   return (data || []).map((row) => ({
-    id: row.id,
-    venueId: row.venue_id,
-    name: row.name,
-    description: row.description,
-    price: row.price,
-    imageUrl: row.image_url,
-    createdAt: row.created_at
+    ...mapDecorPackage(row)
   }));
 }
 
@@ -329,7 +350,18 @@ export async function getBookings(user: AdminUser): Promise<Booking[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("bookings")
-    .select("*, halls!inner(venues!inner(owner_id)), menu_packages(*), decor_packages(*), booking_menu_selections(*, menu_items(*))")
+    .select(`
+      *,
+      halls!inner(venues!inner(owner_id)),
+      menu_packages(*),
+      decor_packages(*),
+      booking_menu_selections(*, menu_items(*)),
+      decorSelection:booking_decor_selections(
+        *,
+        addons:booking_decor_addons(*),
+        customizations:booking_decor_customizations(*)
+      )
+    `)
     .eq("halls.venues.owner_id", user.id)
     .order("date", { ascending: true });
   if (error) throw error;
@@ -354,14 +386,28 @@ export async function getBookings(user: AdminUser): Promise<Booking[]> {
       pricePerHead: row.menu_packages.price_per_head,
       createdAt: row.menu_packages.created_at
     } : undefined,
-    decorPackage: row.decor_packages ? {
-      id: row.decor_packages.id,
-      venueId: row.decor_packages.venue_id,
-      name: row.decor_packages.name,
-      description: row.decor_packages.description,
-      price: row.decor_packages.price,
-      imageUrl: row.decor_packages.image_url,
-      createdAt: row.decor_packages.created_at
+    decorPackage: row.decor_packages ? mapDecorPackage(row.decor_packages) : undefined,
+    decorSelection: row.decorSelection?.[0] ? {
+      id: row.decorSelection[0].id,
+      bookingId: row.decorSelection[0].booking_id,
+      decorPackageId: row.decorSelection[0].decor_package_id,
+      packageName: row.decorSelection[0].package_name,
+      basePrice: Number(row.decorSelection[0].base_price ?? 0),
+      addonsTotal: Number(row.decorSelection[0].addons_total ?? 0),
+      customizationTotal: Number(row.decorSelection[0].customization_total ?? 0),
+      finalDecorTotal: Number(row.decorSelection[0].final_decor_total ?? 0),
+      addons: (row.decorSelection[0].addons || []).map((addon: any) => ({
+        id: addon.id,
+        addonName: addon.addon_name,
+        category: addon.category,
+        price: Number(addon.price ?? 0)
+      })),
+      customizations: (row.decorSelection[0].customizations || []).map((customization: any) => ({
+        id: customization.id,
+        optionName: customization.option_name,
+        selectedValue: customization.selected_value,
+        priceDelta: Number(customization.price_delta ?? 0)
+      }))
     } : undefined,
     items: row.booking_menu_selections?.map((sel: any) => ({
       id: sel.id,

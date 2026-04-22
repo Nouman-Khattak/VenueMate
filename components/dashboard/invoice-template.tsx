@@ -19,7 +19,8 @@ export function InvoiceTemplate({ invoice }: InvoiceTemplateProps) {
   const hallRent = Number(hall?.hall_rent) || 0;
   const menuPrice = Number(booking?.menu_packages?.price_per_head) || 0;
   const menuTotal = menuPrice * guestCount;
-  const decorPrice = Number(booking?.decor_packages?.price) || 0;
+  const decorSelection = booking?.booking_decor_selections?.[0];
+  const decorPrice = Number(decorSelection?.final_decor_total ?? booking?.decor_packages?.base_price ?? booking?.decor_packages?.price) || 0;
   
   // Payments logic
   const payments = booking?.payments || [];
@@ -153,6 +154,11 @@ export function InvoiceTemplate({ invoice }: InvoiceTemplateProps) {
                     <td className="px-6 py-5">
                       <p className="font-bold text-slate-900">Decor Package</p>
                       <p className="text-xs text-slate-500">{booking?.decor_packages?.name || "Venue Decor"}</p>
+                      {decorSelection && (
+                        <p className="mt-1 text-[10px] text-slate-400">
+                          Base {formatCurrency(Number(decorSelection.base_price) || 0)} · Add-ons {formatCurrency(Number(decorSelection.addons_total) || 0)} · Custom {formatCurrency(Number(decorSelection.customization_total) || 0)}
+                        </p>
+                      )}
                     </td>
                     <td className="px-6 py-5 text-center text-sm font-medium text-slate-600">Fixed</td>
                     <td className="px-6 py-5 text-center text-sm font-medium text-slate-600">{formatCurrency(decorPrice)}</td>

@@ -1,25 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  CheckCircle2,
   Edit2,
   Image as ImageIcon,
+  Layers3,
+  ListChecks,
   Plus,
   Settings2,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
+  X
 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import {
-  createDecorPackageAction,
-  deleteDecorPackageAction,
-  updateDecorPackageAction,
-} from "@/app/actions/decor-actions";
+import { deleteDecorPackageAction, saveDecorPackageAction } from "@/app/actions/decor-actions";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { cn } from "@/lib/utils/cn";
-import type { DecorPackage, Venue } from "@/types";
+import type { DecorCustomizationOptionType, DecorPackage, Venue } from "@/types";
 
 interface DecorManagementViewProps {
   venues: Venue[];
@@ -27,17 +28,64 @@ interface DecorManagementViewProps {
   decorPackages: DecorPackage[];
 }
 
-export function DecorManagementView({
-  venues,
-  selectedVenueId,
-  decorPackages,
-}: DecorManagementViewProps) {
+type DraftItem = {
+  id?: string;
+  name: string;
+  category: string;
+  description: string;
+  imageUrl: string;
+  includedNote: string;
+  isActive: boolean;
+};
+
+type DraftAddon = {
+  id?: string;
+  name: string;
+  category: string;
+  description: string;
+  extraPrice: number;
+  imageUrl: string;
+  isActive: boolean;
+};
+
+type DraftCustomizationValue = {
+  id?: string;
+  valueLabel: string;
+  priceDelta: number;
+  isActive: boolean;
+};
+
+type DraftCustomizationOption = {
+  id?: string;
+  optionName: string;
+  optionType: DecorCustomizationOptionType;
+  isRequired: boolean;
+  values: DraftCustomizationValue[];
+};
+
+const tabs = [
+  { id: "basic", label: "Basic Info", icon: Sparkles },
+  { id: "items", label: "Included Items", icon: ListChecks },
+  { id: "addons", label: "Add-ons", icon: Layers3 },
+  { id: "customization", label: "Customization", icon: SlidersHorizontal },
+  { id: "preview", label: "Preview", icon: CheckCircle2 }
+] as const;
+
+const itemCategories = ["Stage Decor", "Floral Decor", "Entrance Decor", "Lighting Decor", "Seating/Table Decor", "Backdrop/Photo Booth"];
+const addonCategories = ["Floral", "Lighting", "Signage", "Seating", "Photo Booth", "Stage Upgrade"];
+const themeTypes = ["Mehndi", "Barat", "Walima", "Birthday", "Corporate", "Engagement", "Nikah", "Custom"];
+
+export function DecorManagementView({ venues, selectedVenueId, decorPackages }: DecorManagementViewProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPackage, setEditingPackage] = useState<DecorPackage | null>(null);
+
+  const activeCount = decorPackages.filter((pkg) => pkg.status !== "inactive").length;
+  const addonCount = decorPackages.reduce((sum, pkg) => sum + pkg.addons.length, 0);
+  const customizationCount = decorPackages.reduce((sum, pkg) => sum + pkg.customizationOptions.length, 0);
 
   const handleVenueChange = (venueId: string) => {
     const params = new URLSearchParams(searchParams);
@@ -46,7 +94,7 @@ export function DecorManagementView({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("Delete this decor package?")) {
+    if (!window.confirm("Delete this decor package and its package configuration?")) {
       return;
     }
 
@@ -64,11 +112,17 @@ export function DecorManagementView({
 
   return (
     <div className="space-y-8">
+      <div className="grid gap-4 md:grid-cols-3">
+        <Metric label="Active Packages" value={activeCount} />
+        <Metric label="Available Add-ons" value={addonCount} />
+        <Metric label="Customization Rules" value={customizationCount} />
+      </div>
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full max-w-xs transition-all duration-300 focus-within:scale-[1.02]">
           <select
             value={selectedVenueId}
-            onChange={(e) => handleVenueChange(e.target.value)}
+            onChange={(event) => handleVenueChange(event.target.value)}
             className="w-full appearance-none rounded-2xl border border-primary/20 bg-card px-5 py-3.5 pr-12 text-sm font-semibold text-foreground shadow-elegant outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/10 lg:glass-card"
           >
             {venues.map((venue) => (
@@ -100,7 +154,7 @@ export function DecorManagementView({
           <EmptyState
             icon={<Sparkles size={40} />}
             title="No decor packages yet"
-            description="Create optional stage, floral, or themed decor packages customers can choose during booking."
+            description="Create themed packages with included decor sections, optional add-ons, and controlled customer customizations."
           />
         ) : (
           decorPackages.map((pkg) => (
@@ -120,6 +174,7 @@ export function DecorManagementView({
       <AnimatePresence>
         {isModalOpen && (
           <DecorModal
+            key={editingPackage?.id || "new"}
             editingPackage={editingPackage}
             onClose={() => setIsModalOpen(false)}
             onSaved={() => {
@@ -134,47 +189,43 @@ export function DecorManagementView({
   );
 }
 
-function DecorCard({
-  pkg,
-  onEdit,
-  onDelete,
-}: {
-  pkg: DecorPackage;
-  onEdit: () => void;
-  onDelete: () => void;
-}) {
+function Metric({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-[2rem] border border-border/40 bg-card p-5 shadow-elegant lg:glass-card">
+      <p className="text-[10px] font-black uppercase tracking-[0.22em] text-muted-foreground">{label}</p>
+      <p className="mt-2 font-bodoni text-3xl font-bold text-foreground">{value}</p>
+    </div>
+  );
+}
+
+function DecorCard({ pkg, onEdit, onDelete }: { pkg: DecorPackage; onEdit: () => void; onDelete: () => void }) {
   return (
     <motion.div
       whileHover={{ y: -4 }}
       className="group overflow-hidden rounded-[2.5rem] border border-border/50 bg-card shadow-elegant transition-all duration-300 lg:glass-card"
     >
       <div className="relative h-48 bg-muted/20">
-        {pkg.imageUrl ? (
-          <img src={pkg.imageUrl} alt={pkg.name} className="h-full w-full object-cover" />
+        {pkg.coverImageUrl || pkg.imageUrl ? (
+          <img src={pkg.coverImageUrl || pkg.imageUrl} alt={pkg.name} className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-primary/30">
             <Sparkles size={44} />
           </div>
         )}
         <div className="absolute right-4 top-4 flex gap-2">
-          <button
-            type="button"
-            onClick={onEdit}
-            className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/40 text-foreground backdrop-blur-md border border-white/20 shadow-sm transition-all hover:bg-white/60"
-          >
+          <IconButton label="Edit package" onClick={onEdit}>
             <Edit2 size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={onDelete}
-            className="flex h-10 w-10 items-center justify-center rounded-2xl bg-destructive/80 text-white backdrop-blur-md shadow-sm transition-all hover:bg-destructive"
-          >
+          </IconButton>
+          <IconButton label="Delete package" onClick={onDelete} destructive>
             <Trash2 size={16} />
-          </button>
+          </IconButton>
         </div>
-        <div className="absolute bottom-4 left-6">
+        <div className="absolute bottom-4 left-6 flex flex-wrap gap-2">
           <span className="rounded-full bg-primary px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-lg">
-            Optional Add-on
+            {pkg.themeType || "Decor"}
+          </span>
+          <span className={cn("rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider shadow-lg", pkg.status === "active" ? "bg-emerald-500 text-white" : "bg-slate-500 text-white")}>
+            {pkg.status}
           </span>
         </div>
       </div>
@@ -182,19 +233,21 @@ function DecorCard({
       <div className="space-y-4 p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h4 className="text-xl font-bold tracking-tight text-foreground font-playfair">
-              {pkg.name}
-            </h4>
-            <p className="mt-2 text-xs font-medium text-muted-foreground leading-relaxed">
-              {pkg.description || "No package description provided."}
+            <h4 className="font-playfair text-xl font-bold tracking-tight text-foreground">{pkg.name}</h4>
+            <p className="mt-2 text-xs font-medium leading-relaxed text-muted-foreground">
+              {pkg.shortDescription || pkg.description || "No package summary provided."}
             </p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
-              Flat Price
-            </p>
-            <p className="mt-1 text-2xl font-black text-primary">{Math.round(pkg.price)}</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Base</p>
+            <p className="mt-1 text-2xl font-black text-primary">{Math.round(pkg.basePrice || pkg.price)}</p>
           </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 border-t border-border/30 pt-4 text-center">
+          <MiniCount label="Items" value={pkg.items.length} />
+          <MiniCount label="Add-ons" value={pkg.addons.length} />
+          <MiniCount label="Options" value={pkg.customizationOptions.length} />
         </div>
       </div>
     </motion.div>
@@ -205,19 +258,68 @@ function DecorModal({
   editingPackage,
   onClose,
   onSaved,
-  venueId,
+  venueId
 }: {
   editingPackage: DecorPackage | null;
   onClose: () => void;
   onSaved: () => void;
   venueId: string;
 }) {
-  const [imagePreview, setImagePreview] = useState<string | null>(editingPackage?.imageUrl || null);
+  const [activeTab, setActiveTab] = useState<(typeof tabs)[number]["id"]>("basic");
+  const [imagePreview, setImagePreview] = useState<string | null>(editingPackage?.coverImageUrl || editingPackage?.imageUrl || null);
+  const [items, setItems] = useState<DraftItem[]>(() =>
+    editingPackage?.items.map((link) => ({
+      id: link.item.id,
+      name: link.item.name,
+      category: link.item.category,
+      description: link.item.description || "",
+      imageUrl: link.item.imageUrl || "",
+      includedNote: link.includedNote || "",
+      isActive: link.item.isActive
+    })) || []
+  );
+  const [addons, setAddons] = useState<DraftAddon[]>(() =>
+    editingPackage?.addons.map((link) => ({
+      id: link.addon.id,
+      name: link.addon.name,
+      category: link.addon.category,
+      description: link.addon.description || "",
+      extraPrice: link.addon.extraPrice,
+      imageUrl: link.addon.imageUrl || "",
+      isActive: link.addon.isActive
+    })) || []
+  );
+  const [options, setOptions] = useState<DraftCustomizationOption[]>(() =>
+    editingPackage?.customizationOptions.map((option) => ({
+      id: option.id,
+      optionName: option.optionName,
+      optionType: option.optionType,
+      isRequired: option.isRequired,
+      values: option.values.map((value) => ({
+        id: value.id,
+        valueLabel: value.valueLabel,
+        priceDelta: value.priceDelta,
+        isActive: value.isActive
+      }))
+    })) || []
+  );
+
+  const summary = useMemo(() => {
+    const activeAddons = addons.filter((addon) => addon.isActive);
+    return {
+      items: items.filter((item) => item.name.trim()).length,
+      addons: activeAddons.length,
+      addonUpsell: activeAddons.reduce((sum, addon) => sum + Number(addon.extraPrice || 0), 0),
+      options: options.filter((option) => option.optionName.trim()).length
+    };
+  }, [addons, items, options]);
 
   async function handleSubmit(formData: FormData) {
-    const result = editingPackage
-      ? await updateDecorPackageAction(formData)
-      : await createDecorPackageAction(formData);
+    formData.set("items", JSON.stringify(items));
+    formData.set("addons", JSON.stringify(addons));
+    formData.set("customizationOptions", JSON.stringify(options));
+
+    const result = await saveDecorPackageAction(formData);
 
     if (result.success) {
       onSaved();
@@ -238,82 +340,173 @@ function DecorModal({
 
   return (
     <ModalLayout title={editingPackage ? "Edit Decor Package" : "Add Decor Package"} onClose={onClose}>
-      <form action={handleSubmit} className="space-y-5">
+      <form action={handleSubmit} className="space-y-6">
         <input type="hidden" name="venueId" value={venueId} />
         {editingPackage && <input type="hidden" name="id" value={editingPackage.id} />}
+        <input type="hidden" name="items" />
+        <input type="hidden" name="addons" />
+        <input type="hidden" name="customizationOptions" />
 
-        <div className="flex gap-5">
-          <div className="relative group flex-shrink-0">
-            <div className="flex h-32 w-32 flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-border/40 bg-muted/20 transition-all group-hover:bg-muted/30 group-hover:border-primary/30">
-              {imagePreview ? (
-                <img src={imagePreview} alt="Preview" className="h-full w-full object-cover" />
-              ) : (
-                <>
-                  <ImageIcon size={24} className="mb-2 text-muted-foreground/50" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
-                    Upload
-                  </span>
-                </>
-              )}
-            </div>
-            <input
-              type="file"
-              name="decorImage"
-              accept="image/*"
-              onChange={handleImageChange}
-              className="absolute inset-0 cursor-pointer opacity-0"
-            />
-          </div>
-
-          <div className="flex-1 space-y-4">
-            <div className="space-y-1">
-              <label className="ml-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">
-                Package Name
-              </label>
-              <input
-                name="name"
-                defaultValue={editingPackage?.name}
-                placeholder="e.g. Floral Stage Elegance"
-                className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm font-semibold outline-none transition-all focus:bg-background focus:ring-2 focus:ring-primary/20"
-                required
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="ml-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">
-                Flat Price
-              </label>
-              <input
-                name="price"
-                type="number"
-                defaultValue={editingPackage?.price}
-                placeholder="75000"
-                className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm font-bold outline-none transition-all focus:bg-background focus:ring-2 focus:ring-primary/20"
-                required
-              />
-            </div>
-          </div>
+        <div className="flex gap-2 overflow-x-auto rounded-2xl bg-muted/20 p-1">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "flex min-w-fit items-center gap-2 rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all",
+                  activeTab === tab.id ? "bg-primary text-white shadow-lg" : "text-muted-foreground hover:bg-background"
+                )}
+              >
+                <Icon size={14} />
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="space-y-1">
-          <label className="ml-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">
-            Description
-          </label>
-          <textarea
-            name="description"
-            defaultValue={editingPackage?.description}
-            rows={4}
-            placeholder="Describe the included floral styling, stage treatment, lighting, entrance, or theme details."
-            className="w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3.5 text-sm outline-none transition-all focus:bg-background focus:ring-2 focus:ring-primary/20"
-          />
-        </div>
+        {activeTab === "basic" && (
+          <div className="space-y-5">
+            <div className="flex gap-5">
+              <div className="group relative flex-shrink-0">
+                <div className="flex h-36 w-36 flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-border/40 bg-muted/20 transition-all group-hover:border-primary/30 group-hover:bg-muted/30">
+                  {imagePreview ? (
+                    <img src={imagePreview} alt="Preview" className="h-full w-full object-cover" />
+                  ) : (
+                    <>
+                      <ImageIcon size={24} className="mb-2 text-muted-foreground/50" />
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Cover</span>
+                    </>
+                  )}
+                </div>
+                <input type="file" name="decorImage" accept="image/*" onChange={handleImageChange} className="absolute inset-0 cursor-pointer opacity-0" />
+              </div>
 
-        <SubmitButton
-          className={cn(
-            "mt-2 w-full rounded-2xl py-4 font-bold text-white shadow-lg",
-            editingPackage ? "bg-secondary shadow-secondary/20" : "bg-primary shadow-primary/20"
-          )}
-        >
+              <div className="grid flex-1 gap-4 md:grid-cols-2">
+                <Field label="Package Name">
+                  <input name="name" defaultValue={editingPackage?.name} placeholder="Royal Mehndi Stage" className={inputClass} required />
+                </Field>
+                <Field label="Base Price">
+                  <input name="basePrice" type="number" min={0} defaultValue={editingPackage?.basePrice || editingPackage?.price} placeholder="75000" className={inputClass} required />
+                </Field>
+                <Field label="Theme Type">
+                  <select name="themeType" defaultValue={editingPackage?.themeType || ""} className={inputClass}>
+                    <option value="">Select theme</option>
+                    {themeTypes.map((theme) => (
+                      <option key={theme} value={theme.toLowerCase()}>{theme}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Suitable Event">
+                  <input name="suitableEventType" defaultValue={editingPackage?.suitableEventType || ""} placeholder="Mehndi, Barat, Birthday" className={inputClass} />
+                </Field>
+                <Field label="Status">
+                  <select name="status" defaultValue={editingPackage?.status || "active"} className={inputClass}>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </Field>
+                <Field label="Gallery URLs">
+                  <textarea name="galleryImages" defaultValue={(editingPackage?.galleryImages || []).join("\n")} rows={2} placeholder="One image URL per line" className={inputClass} />
+                </Field>
+              </div>
+            </div>
+
+            <Field label="Short Description">
+              <input name="shortDescription" defaultValue={editingPackage?.shortDescription || ""} placeholder="A quick customer-facing summary." className={inputClass} />
+            </Field>
+            <Field label="Full Description">
+              <textarea name="description" defaultValue={editingPackage?.description} rows={4} placeholder="Describe the included stage, floral treatment, lighting, entrance, seating, and theme details." className={inputClass} />
+            </Field>
+          </div>
+        )}
+
+        {activeTab === "items" && (
+          <RepeatableSection
+            emptyText="Add stage, floral, entrance, lighting, seating, or photo booth sections included in this package."
+            onAdd={() => setItems([...items, { name: "", category: "Stage Decor", description: "", imageUrl: "", includedNote: "", isActive: true }])}
+          >
+            {items.map((item, index) => (
+              <ConfigRow key={index} onRemove={() => setItems(items.filter((_, rowIndex) => rowIndex !== index))}>
+                <Field label="Item Name"><input value={item.name} onChange={(event) => updateItem(index, "name", event.target.value, items, setItems)} className={inputClass} placeholder="Fresh floral stage frame" /></Field>
+                <Field label="Category"><SelectList value={item.category} options={itemCategories} onChange={(value) => updateItem(index, "category", value, items, setItems)} /></Field>
+                <Field label="Image URL"><input value={item.imageUrl} onChange={(event) => updateItem(index, "imageUrl", event.target.value, items, setItems)} className={inputClass} placeholder="https://..." /></Field>
+                <Field label="Included Note"><input value={item.includedNote} onChange={(event) => updateItem(index, "includedNote", event.target.value, items, setItems)} className={inputClass} placeholder="Included in base package" /></Field>
+                <Field label="Description"><textarea value={item.description} onChange={(event) => updateItem(index, "description", event.target.value, items, setItems)} rows={2} className={inputClass} /></Field>
+                <Toggle label="Active" checked={item.isActive} onChange={(checked) => updateItem(index, "isActive", checked, items, setItems)} />
+              </ConfigRow>
+            ))}
+          </RepeatableSection>
+        )}
+
+        {activeTab === "addons" && (
+          <RepeatableSection
+            emptyText="Add optional upgrades customers can select during booking."
+            onAdd={() => setAddons([...addons, { name: "", category: "Floral", description: "", extraPrice: 0, imageUrl: "", isActive: true }])}
+          >
+            {addons.map((addon, index) => (
+              <ConfigRow key={index} onRemove={() => setAddons(addons.filter((_, rowIndex) => rowIndex !== index))}>
+                <Field label="Add-on Name"><input value={addon.name} onChange={(event) => updateAddon(index, "name", event.target.value, addons, setAddons)} className={inputClass} placeholder="Premium stage lighting" /></Field>
+                <Field label="Category"><SelectList value={addon.category} options={addonCategories} onChange={(value) => updateAddon(index, "category", value, addons, setAddons)} /></Field>
+                <Field label="Extra Price"><input type="number" min={0} value={addon.extraPrice} onChange={(event) => updateAddon(index, "extraPrice", Number(event.target.value), addons, setAddons)} className={inputClass} /></Field>
+                <Field label="Image URL"><input value={addon.imageUrl} onChange={(event) => updateAddon(index, "imageUrl", event.target.value, addons, setAddons)} className={inputClass} placeholder="https://..." /></Field>
+                <Field label="Description"><textarea value={addon.description} onChange={(event) => updateAddon(index, "description", event.target.value, addons, setAddons)} rows={2} className={inputClass} /></Field>
+                <Toggle label="Active" checked={addon.isActive} onChange={(checked) => updateAddon(index, "isActive", checked, addons, setAddons)} />
+              </ConfigRow>
+            ))}
+          </RepeatableSection>
+        )}
+
+        {activeTab === "customization" && (
+          <RepeatableSection
+            emptyText="Define controlled choices such as flower color, lighting tone, stage style, welcome board text, or seating style."
+            onAdd={() => setOptions([...options, { optionName: "", optionType: "select", isRequired: false, values: [{ valueLabel: "", priceDelta: 0, isActive: true }] }])}
+          >
+            {options.map((option, index) => (
+              <ConfigRow key={index} onRemove={() => setOptions(options.filter((_, rowIndex) => rowIndex !== index))}>
+                <Field label="Option Name"><input value={option.optionName} onChange={(event) => updateOption(index, "optionName", event.target.value, options, setOptions)} className={inputClass} placeholder="Flower color" /></Field>
+                <Field label="Type">
+                  <select value={option.optionType} onChange={(event) => updateOption(index, "optionType", event.target.value as DecorCustomizationOptionType, options, setOptions)} className={inputClass}>
+                    <option value="select">Select</option>
+                    <option value="radio">Radio</option>
+                    <option value="text">Text</option>
+                  </select>
+                </Field>
+                <Toggle label="Required" checked={option.isRequired} onChange={(checked) => updateOption(index, "isRequired", checked, options, setOptions)} />
+                {option.optionType !== "text" && (
+                  <div className="md:col-span-2">
+                    <div className="mb-2 flex items-center justify-between">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Allowed Values</p>
+                      <button type="button" onClick={() => addOptionValue(index, options, setOptions)} className="text-[10px] font-black uppercase tracking-widest text-primary">Add Value</button>
+                    </div>
+                    <div className="space-y-2">
+                      {option.values.map((value, valueIndex) => (
+                        <div key={valueIndex} className="grid gap-2 rounded-2xl bg-muted/20 p-3 md:grid-cols-[1fr_140px_40px]">
+                          <input value={value.valueLabel} onChange={(event) => updateOptionValue(index, valueIndex, "valueLabel", event.target.value, options, setOptions)} className={inputClass} placeholder="White and gold" />
+                          <input type="number" value={value.priceDelta} onChange={(event) => updateOptionValue(index, valueIndex, "priceDelta", Number(event.target.value), options, setOptions)} className={inputClass} placeholder="0" />
+                          <button type="button" onClick={() => removeOptionValue(index, valueIndex, options, setOptions)} className="flex h-10 items-center justify-center rounded-xl bg-destructive/10 text-destructive"><X size={14} /></button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </ConfigRow>
+            ))}
+          </RepeatableSection>
+        )}
+
+        {activeTab === "preview" && (
+          <div className="grid gap-4 md:grid-cols-4">
+            <PreviewStat label="Included Sections" value={summary.items} />
+            <PreviewStat label="Optional Add-ons" value={summary.addons} />
+            <PreviewStat label="Upsell Potential" value={summary.addonUpsell.toLocaleString()} />
+            <PreviewStat label="Custom Options" value={summary.options} />
+          </div>
+        )}
+
+        <SubmitButton className="mt-2 rounded-2xl bg-primary py-4 font-bold text-white shadow-lg shadow-primary/20">
           {editingPackage ? "Update Decor Package" : "Save Decor Package"}
         </SubmitButton>
       </form>
@@ -321,38 +514,110 @@ function DecorModal({
   );
 }
 
-function ModalLayout({
-  children,
-  onClose,
-  title,
-}: {
-  children: React.ReactNode;
-  onClose: () => void;
-  title: string;
-}) {
+const inputClass = "w-full rounded-2xl border border-border/50 bg-muted/20 px-4 py-3 text-sm font-semibold outline-none transition-all focus:bg-background focus:ring-2 focus:ring-primary/20";
+
+function Field({ children, label }: { children: React.ReactNode; label: string }) {
+  return (
+    <label className="space-y-1">
+      <span className="ml-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function SelectList({ onChange, options, value }: { onChange: (value: string) => void; options: string[]; value: string }) {
+  return (
+    <select value={value} onChange={(event) => onChange(event.target.value)} className={inputClass}>
+      {options.map((option) => (
+        <option key={option} value={option}>{option}</option>
+      ))}
+    </select>
+  );
+}
+
+function Toggle({ checked, label, onChange }: { checked: boolean; label: string; onChange: (checked: boolean) => void }) {
+  return (
+    <label className="flex items-center gap-3 self-end rounded-2xl bg-muted/20 px-4 py-3 text-xs font-bold text-foreground">
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="h-4 w-4 accent-primary" />
+      {label}
+    </label>
+  );
+}
+
+function RepeatableSection({ children, emptyText, onAdd }: { children: React.ReactNode; emptyText: string; onAdd: () => void }) {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between rounded-2xl border border-border/40 bg-muted/10 p-4">
+        <p className="max-w-lg text-xs font-medium leading-relaxed text-muted-foreground">{emptyText}</p>
+        <button type="button" onClick={onAdd} className="flex items-center gap-2 rounded-2xl bg-secondary px-4 py-2 text-xs font-bold text-white">
+          <Plus size={14} /> Add
+        </button>
+      </div>
+      <div className="max-h-[48vh] space-y-4 overflow-y-auto pr-2">{children}</div>
+    </div>
+  );
+}
+
+function ConfigRow({ children, onRemove }: { children: React.ReactNode; onRemove: () => void }) {
+  return (
+    <div className="relative grid gap-4 rounded-[2rem] border border-border/40 bg-card p-5 md:grid-cols-2">
+      <button type="button" onClick={onRemove} className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+        <Trash2 size={14} />
+      </button>
+      {children}
+    </div>
+  );
+}
+
+function PreviewStat({ label, value }: { label: string; value: number | string }) {
+  return (
+    <div className="rounded-3xl border border-border/40 bg-muted/20 p-5">
+      <p className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
+      <p className="mt-2 text-2xl font-black text-primary">{value}</p>
+    </div>
+  );
+}
+
+function MiniCount({ label, value }: { label: string; value: number }) {
+  return (
+    <div>
+      <p className="text-lg font-black text-foreground">{value}</p>
+      <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">{label}</p>
+    </div>
+  );
+}
+
+function IconButton({ children, destructive, label, onClick }: { children: React.ReactNode; destructive?: boolean; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className={cn(
+        "flex h-10 w-10 items-center justify-center rounded-2xl border border-white/20 bg-white/40 text-foreground shadow-sm backdrop-blur-md transition-all hover:bg-white/60",
+        destructive && "bg-destructive/80 text-white hover:bg-destructive"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ModalLayout({ children, onClose, title }: { children: React.ReactNode; onClose: () => void; title: string }) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        className="absolute inset-0 bg-black/60 backdrop-blur-md"
-      />
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-md" />
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: 20 }}
-        className="relative w-full max-w-xl rounded-[3rem] border border-white/20 bg-card p-10 shadow-2xl lg:glass-panel"
+        className="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-[3rem] border border-white/20 bg-card p-8 shadow-2xl lg:glass-panel"
       >
-        <div className="mb-8 flex items-center justify-between">
-          <h2 className="text-3xl font-bold font-playfair tracking-tight">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-2xl bg-muted p-3 text-muted-foreground transition-colors hover:bg-muted/80"
-          >
-            <CloseIcon size={20} />
+        <div className="mb-6 flex items-center justify-between">
+          <h2 className="font-playfair text-3xl font-bold tracking-tight">{title}</h2>
+          <button type="button" onClick={onClose} className="rounded-2xl bg-muted p-3 text-muted-foreground transition-colors hover:bg-muted/80">
+            <X size={20} />
           </button>
         </div>
         {children}
@@ -361,41 +626,60 @@ function ModalLayout({
   );
 }
 
-function CloseIcon({ size }: { size: number }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M18 6 6 18" />
-      <path d="m6 6 12 12" />
-    </svg>
-  );
-}
-
-function EmptyState({
-  description,
-  icon,
-  title,
-}: {
-  description: string;
-  icon: React.ReactNode;
-  title: string;
-}) {
+function EmptyState({ description, icon, title }: { description: string; icon: React.ReactNode; title: string }) {
   return (
     <div className="col-span-full flex flex-col items-center rounded-[3rem] border-2 border-dashed border-border/40 bg-card/30 p-16 text-center backdrop-blur-md">
-      <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 text-primary shadow-inner">
-        {icon}
-      </div>
+      <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 text-primary shadow-inner">{icon}</div>
       <h3 className="font-playfair text-2xl font-bold text-foreground">{title}</h3>
       <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">{description}</p>
     </div>
   );
+}
+
+function updateItem<K extends keyof DraftItem>(index: number, key: K, value: DraftItem[K], items: DraftItem[], setItems: (items: DraftItem[]) => void) {
+  setItems(items.map((item, rowIndex) => (rowIndex === index ? { ...item, [key]: value } : item)));
+}
+
+function updateAddon<K extends keyof DraftAddon>(index: number, key: K, value: DraftAddon[K], addons: DraftAddon[], setAddons: (addons: DraftAddon[]) => void) {
+  setAddons(addons.map((addon, rowIndex) => (rowIndex === index ? { ...addon, [key]: value } : addon)));
+}
+
+function updateOption<K extends keyof DraftCustomizationOption>(
+  index: number,
+  key: K,
+  value: DraftCustomizationOption[K],
+  options: DraftCustomizationOption[],
+  setOptions: (options: DraftCustomizationOption[]) => void
+) {
+  setOptions(options.map((option, rowIndex) => (rowIndex === index ? { ...option, [key]: value } : option)));
+}
+
+function addOptionValue(index: number, options: DraftCustomizationOption[], setOptions: (options: DraftCustomizationOption[]) => void) {
+  setOptions(options.map((option, rowIndex) => rowIndex === index ? { ...option, values: [...option.values, { valueLabel: "", priceDelta: 0, isActive: true }] } : option));
+}
+
+function updateOptionValue<K extends keyof DraftCustomizationValue>(
+  optionIndex: number,
+  valueIndex: number,
+  key: K,
+  value: DraftCustomizationValue[K],
+  options: DraftCustomizationOption[],
+  setOptions: (options: DraftCustomizationOption[]) => void
+) {
+  setOptions(options.map((option, rowIndex) => {
+    if (rowIndex !== optionIndex) {
+      return option;
+    }
+
+    return {
+      ...option,
+      values: option.values.map((optionValue, optionValueIndex) => (
+        optionValueIndex === valueIndex ? { ...optionValue, [key]: value } : optionValue
+      ))
+    };
+  }));
+}
+
+function removeOptionValue(optionIndex: number, valueIndex: number, options: DraftCustomizationOption[], setOptions: (options: DraftCustomizationOption[]) => void) {
+  setOptions(options.map((option, rowIndex) => rowIndex === optionIndex ? { ...option, values: option.values.filter((_, rowValueIndex) => rowValueIndex !== valueIndex) } : option));
 }
