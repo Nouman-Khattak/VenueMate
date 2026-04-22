@@ -25,8 +25,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jost.variable} ${bodoni.variable}`}>
-      <body className="antialiased font-sans bg-background text-foreground transition-colors duration-300">
+    <html lang="en" className={`${jost.variable} ${bodoni.variable}`} suppressHydrationWarning>
+      <body
+        className="antialiased font-sans bg-background text-foreground transition-colors duration-300"
+        suppressHydrationWarning
+      >
         <MaterialThemeContextProvider>
           {children}
         </MaterialThemeContextProvider>
