@@ -13,7 +13,11 @@ import type {
   MonthlyReport,
   NotificationItem,
   OwnerAccountSummary,
+  OwnerSubscriptionSummary,
   Payment,
+  SubscriptionPaymentSubmission,
+  SubscriptionPlan,
+  SubscriptionStatus,
   SuperAdminOverview,
   Venue
 } from "@/types";
@@ -23,6 +27,69 @@ function assertOwnerScope(user: AdminUser) {
   if (user.role !== ADMIN_ROLES.OWNER) {
     throw new Error("Owner scope required");
   }
+}
+
+function getDerivedSubscriptionStatus(
+  status: string | null | undefined,
+  expiresAt: string | null | undefined
+): SubscriptionStatus {
+  if (status === "pending") {
+    return "pending";
+  }
+
+  if (status === "active" && expiresAt) {
+    return new Date(expiresAt).getTime() > Date.now() ? "active" : "expired";
+  }
+
+  if (status === "expired") {
+    return "expired";
+  }
+
+  return "inactive";
+}
+
+async function createSignedReceiptUrl(supabase: Awaited<ReturnType<typeof createClient>>, receiptPath?: string | null) {
+  if (!receiptPath) {
+    return null;
+  }
+
+  const { data, error } = await supabase.storage
+    .from("subscription-receipts")
+    .createSignedUrl(receiptPath, 60 * 60);
+
+  if (error) {
+    return null;
+  }
+
+  return data.signedUrl;
+}
+
+async function mapSubscriptionSubmission(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  row: any
+): Promise<SubscriptionPaymentSubmission> {
+  return {
+    id: row.id,
+    ownerId: row.owner_id,
+    ownerName: row.owner?.full_name,
+    ownerEmail: row.owner?.email,
+    planId: row.plan_id,
+    planName: row.subscription_plans?.name,
+    amount: row.amount,
+    paymentMethod: row.payment_method,
+    transactionId: row.transaction_id,
+    receiptPath: row.receipt_path,
+    receiptUrl: await createSignedReceiptUrl(supabase, row.receipt_path),
+    note: row.note,
+    status: row.status,
+    rejectionReason: row.rejection_reason,
+    reviewedBy: row.reviewed_by,
+    reviewedByName: row.reviewer?.full_name,
+    reviewedAt: row.reviewed_at,
+    effectivePeriodStart: row.effective_period_start,
+    effectivePeriodEnd: row.effective_period_end,
+    createdAt: row.created_at
+  };
 }
 
 function mapOwnerAccount(profile: any): OwnerAccountSummary {
@@ -37,10 +104,29 @@ function mapOwnerAccount(profile: any): OwnerAccountSummary {
     email: profile.email,
     role: profile.role as AdminRole,
     isActive: profile.is_active,
+    subscriptionStatus: getDerivedSubscriptionStatus(profile.subscription_status, profile.subscription_expires_at),
+    subscriptionExpiresAt: profile.subscription_expires_at,
     createdAt: profile.created_at,
     venueCount,
     hallCount,
     onboardingState
+  };
+}
+
+function mapSubscriptionPlan(row: any): SubscriptionPlan {
+  return {
+    id: row.id,
+    code: row.code,
+    name: row.name,
+    amount: row.amount,
+    currency: row.currency,
+    billingIntervalMonths: row.billing_interval_months,
+    isActive: row.is_active,
+    easypaisaInstructions: row.easypaisa_instructions,
+    jazzcashInstructions: row.jazzcash_instructions,
+    bankTransferInstructions: row.bank_transfer_instructions,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at
   };
 }
 
@@ -305,11 +391,99 @@ export async function getNotifications(user: AdminUser): Promise<NotificationIte
   })) as NotificationItem[];
 }
 
+export async function getStandardSubscriptionPlan(): Promise<SubscriptionPlan | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("subscription_plans")
+    .select("*")
+    .eq("code", "standard")
+    .single();
+
+  if (error) {
+    return null;
+  }
+
+  return mapSubscriptionPlan(data);
+}
+
+export async function getOwnerSubscriptionSummary(user: AdminUser): Promise<OwnerSubscriptionSummary> {
+  assertOwnerScope(user);
+  const supabase = await createClient();
+
+  const [{ data: planData }, { data: submissionsData, error: submissionsError }] = await Promise.all([
+    supabase
+      .from("subscription_plans")
+      .select("*")
+      .eq("code", "standard")
+      .single(),
+    supabase
+      .from("subscription_payment_submissions")
+      .select(`
+        *,
+        subscription_plans(name),
+        reviewer:profiles!subscription_payment_submissions_reviewed_by_fkey(full_name)
+      `)
+      .eq("owner_id", user.id)
+      .order("created_at", { ascending: false })
+  ]);
+
+  if (submissionsError) {
+    throw submissionsError;
+  }
+
+  const submissions = await Promise.all(
+    (submissionsData || []).map((row) => mapSubscriptionSubmission(supabase, row))
+  );
+
+  return {
+    status: user.subscriptionStatus,
+    expiresAt: user.subscriptionExpiresAt,
+    plan: planData ? mapSubscriptionPlan(planData) : null,
+    hasPendingSubmission: submissions.some((submission) => submission.status === "pending"),
+    latestSubmission: submissions[0] ?? null,
+    submissions
+  };
+}
+
+export async function getSubscriptionAdminData(): Promise<{
+  plan: SubscriptionPlan | null;
+  submissions: SubscriptionPaymentSubmission[];
+}> {
+  const supabase = await createClient();
+  const [{ data: planData }, { data: submissionsData, error: submissionsError }] = await Promise.all([
+    supabase
+      .from("subscription_plans")
+      .select("*")
+      .eq("code", "standard")
+      .single(),
+    supabase
+      .from("subscription_payment_submissions")
+      .select(`
+        *,
+        subscription_plans(name),
+        owner:profiles!subscription_payment_submissions_owner_id_fkey(full_name, email),
+        reviewer:profiles!subscription_payment_submissions_reviewed_by_fkey(full_name)
+      `)
+      .order("created_at", { ascending: false })
+  ]);
+
+  if (submissionsError) {
+    throw submissionsError;
+  }
+
+  return {
+    plan: planData ? mapSubscriptionPlan(planData) : null,
+    submissions: await Promise.all(
+      (submissionsData || []).map((row) => mapSubscriptionSubmission(supabase, row))
+    )
+  };
+}
+
 export async function getOwnerAccounts(): Promise<OwnerAccountSummary[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, email, role, is_active, created_at, venues(id, halls(id))")
+    .select("id, full_name, email, role, is_active, subscription_status, subscription_expires_at, created_at, venues(id, halls(id))")
     .eq("role", ADMIN_ROLES.OWNER)
     .order("created_at", { ascending: false });
 

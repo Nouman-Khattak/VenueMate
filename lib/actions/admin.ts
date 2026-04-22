@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { requireOwnerUser } from "@/lib/auth/session";
+import { requireOwnerUser, requireSubscribedOwnerUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import {
   bookingReviewSchema,
@@ -23,7 +23,7 @@ function stringToList(value: string) {
 
 export async function createVenueAction(prevState: any, formData: FormData) {
   try {
-    const user = await requireOwnerUser();
+    const user = await requireSubscribedOwnerUser();
   const rawCoverImage = formData.get("coverImage");
   
   const parsed = venueSchema.safeParse({
@@ -100,7 +100,7 @@ export async function createVenueAction(prevState: any, formData: FormData) {
 
 export async function updateVenueAction(prevState: any, formData: FormData) {
   try {
-    const user = await requireOwnerUser();
+    const user = await requireSubscribedOwnerUser();
     const venueId = formData.get("venueId") as string;
     if (!venueId) return { error: "Venue ID is required" };
 
@@ -183,7 +183,7 @@ export async function updateVenueAction(prevState: any, formData: FormData) {
 
 export async function createHallAction(formData: FormData) {
   try {
-    const user = await requireOwnerUser();
+    const user = await requireSubscribedOwnerUser();
     const parsed = hallSchema.safeParse({
       venueId: formData.get("venueId"),
       name: formData.get("name"),
@@ -230,7 +230,7 @@ export async function createHallAction(formData: FormData) {
 
 export async function updateHallAction(formData: FormData) {
   try {
-    const user = await requireOwnerUser();
+    const user = await requireSubscribedOwnerUser();
     const hallId = formData.get("hallId") as string;
     if (!hallId) throw new Error("Hall ID is required");
 
@@ -289,7 +289,7 @@ export async function updateHallAction(formData: FormData) {
 }
 
 export async function createMenuPackageAction(formData: FormData) {
-  const user = await requireOwnerUser();
+  const user = await requireSubscribedOwnerUser();
   const parsed = menuPackageSchema.safeParse({
     venueId: formData.get("venueId"),
     name: formData.get("name"),
@@ -326,7 +326,7 @@ export async function createMenuPackageAction(formData: FormData) {
 }
 
 export async function createExtraServiceAction(formData: FormData) {
-  const user = await requireOwnerUser();
+  const user = await requireSubscribedOwnerUser();
   const parsed = extraServiceSchema.safeParse({
     venueId: formData.get("venueId"),
     name: formData.get("name"),
@@ -364,7 +364,7 @@ export async function createExtraServiceAction(formData: FormData) {
 }
 
 export async function reviewBookingAction(formData: FormData) {
-  const user = await requireOwnerUser();
+  const user = await requireSubscribedOwnerUser();
   const parsed = bookingReviewSchema.safeParse({
     bookingId: formData.get("bookingId"),
     action: formData.get("action"),
@@ -456,7 +456,7 @@ export async function reviewBookingAction(formData: FormData) {
 }
 
 export async function recordManualPaymentAction(formData: FormData) {
-  const user = await requireOwnerUser();
+  const user = await requireSubscribedOwnerUser();
   const parsed = paymentSchema.safeParse({
     bookingId: formData.get("bookingId"),
     amount: formData.get("amount"),
@@ -514,7 +514,7 @@ export async function recordManualPaymentAction(formData: FormData) {
 }
 
 export async function markNotificationReadAction(formData: FormData) {
-  const user = await requireOwnerUser();
+  const user = await requireSubscribedOwnerUser();
   const notificationId = String(formData.get("notificationId") ?? "");
 
   if (!notificationId) {
@@ -535,7 +535,7 @@ export async function markNotificationReadAction(formData: FormData) {
 }
 
 export async function verifyPaymentSubmissionAction(formData: FormData) {
-  const user = await requireOwnerUser();
+  const user = await requireSubscribedOwnerUser();
   const parsed = paymentVerificationSchema.safeParse({
     paymentId: formData.get("paymentId"),
     bookingId: formData.get("bookingId"),
@@ -623,9 +623,9 @@ export async function updateOwnerProfileAction(formData: FormData) {
 
     const supabase = await createClient();
 
-    // Update admin_users table
+    // Update profile metadata kept alongside the admin account.
     const { error } = await supabase
-      .from("admin_users")
+      .from("profiles")
       .update({
         full_name: fullName.trim(),
         phone_number: phoneNumber.trim(),

@@ -5,6 +5,9 @@ export const ADMIN_ROLES = {
 
 export type AdminRole = (typeof ADMIN_ROLES)[keyof typeof ADMIN_ROLES];
 export type OwnerAccountOnboardingState = "account_ready" | "venue_pending" | "portfolio_ready";
+export type SubscriptionStatus = "inactive" | "pending" | "active" | "expired";
+export type SubscriptionSubmissionStatus = "pending" | "approved" | "rejected";
+export type SubscriptionPaymentMethod = "easypaisa" | "jazzcash" | "bank_transfer";
 export type BookingStatus =
   | "pending"
   | "approved"
@@ -47,7 +50,58 @@ export interface AdminUser {
   city?: string;
   companyRegistration?: string;
   isActive: boolean;
+  subscriptionStatus: SubscriptionStatus;
+  subscriptionExpiresAt?: string | null;
+  subscriptionPlanId?: string | null;
+  hasOperationalAccess: boolean;
   createdAt: string;
+}
+
+export interface SubscriptionPlan {
+  id: string;
+  code: string;
+  name: string;
+  amount: number;
+  currency: string;
+  billingIntervalMonths: number;
+  isActive: boolean;
+  easypaisaInstructions?: string | null;
+  jazzcashInstructions?: string | null;
+  bankTransferInstructions?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SubscriptionPaymentSubmission {
+  id: string;
+  ownerId: string;
+  ownerName?: string;
+  ownerEmail?: string;
+  planId: string;
+  planName?: string;
+  amount: number;
+  paymentMethod: SubscriptionPaymentMethod;
+  transactionId: string;
+  receiptPath: string;
+  receiptUrl?: string | null;
+  note?: string | null;
+  status: SubscriptionSubmissionStatus;
+  rejectionReason?: string | null;
+  reviewedBy?: string | null;
+  reviewedByName?: string | null;
+  reviewedAt?: string | null;
+  effectivePeriodStart?: string | null;
+  effectivePeriodEnd?: string | null;
+  createdAt: string;
+}
+
+export interface OwnerSubscriptionSummary {
+  status: SubscriptionStatus;
+  expiresAt?: string | null;
+  plan?: SubscriptionPlan | null;
+  hasPendingSubmission: boolean;
+  latestSubmission?: SubscriptionPaymentSubmission | null;
+  submissions: SubscriptionPaymentSubmission[];
 }
 
 export interface Venue {
@@ -209,6 +263,8 @@ export interface OwnerAccountSummary {
   email: string;
   role: AdminRole;
   isActive: boolean;
+  subscriptionStatus: SubscriptionStatus;
+  subscriptionExpiresAt?: string | null;
   createdAt: string;
   venueCount: number;
   hallCount: number;

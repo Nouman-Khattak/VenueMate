@@ -4,6 +4,7 @@ import {
   Building2,
   CalendarDays,
   ChartColumnBig,
+  CreditCard,
   LayoutDashboard,
   Receipt,
   Settings,
@@ -31,6 +32,11 @@ export interface WorkspaceTheme {
 }
 
 export const ownerNavigation: NavItem[] = [
+  {
+    href: "/subscription",
+    label: "Subscription",
+    icon: CreditCard
+  },
   {
     href: "/dashboard",
     label: "Dashboard",
@@ -88,6 +94,11 @@ export const superAdminNavigation: NavItem[] = [
     href: "/dashboard",
     label: "Overview",
     icon: LayoutDashboard
+  },
+  {
+    href: "/admin/subscriptions",
+    label: "Plans & Billing",
+    icon: CreditCard
   },
   {
     href: "/admin/users",

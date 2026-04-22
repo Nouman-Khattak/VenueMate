@@ -12,6 +12,7 @@ import {
 } from "@/lib/supabase/data";
 import { requireAdminUser } from "@/lib/auth/session";
 import { ADMIN_ROLES } from "@/types";
+import { redirect } from "next/navigation";
 
 export default async function DashboardPage() {
   const user = await requireAdminUser();
@@ -28,6 +29,10 @@ export default async function DashboardPage() {
         <SuperAdminDashboard overview={overview} />
       </MaterialPageContainer>
     );
+  }
+
+  if (!user.hasOperationalAccess) {
+    redirect("/subscription");
   }
 
   const [metrics, halls, venues, bookings, notifications, payments] = await Promise.all([

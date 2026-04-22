@@ -32,7 +32,7 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { getNavigationForRole } from "@/lib/constants/navigation";
-import type { AdminUser } from "@/types";
+import { ADMIN_ROLES, type AdminUser } from "@/types";
 import { LogoutButton } from "@/components/layout/logout-button";
 
 const DRAWER_WIDTH = 280;
@@ -58,7 +58,13 @@ export function MaterialAppShell({ user, children }: MaterialAppShellProps) {
   };
 
   // Filter navigation items by user role
-  const navItems = getNavigationForRole(user.role);
+  const navItems = getNavigationForRole(user.role).filter((item) => {
+    if (user.role !== ADMIN_ROLES.OWNER || user.hasOperationalAccess) {
+      return true;
+    }
+
+    return item.href === "/subscription" || item.href === "/settings";
+  });
 
   // Sidebar content component
   const drawerContent = (
@@ -138,7 +144,9 @@ export function MaterialAppShell({ user, children }: MaterialAppShellProps) {
             }}
           />
           <Typography variant="caption" sx={{ fontWeight: 600 }}>
-            {user.role.replace("_", " ")}
+            {user.role === ADMIN_ROLES.OWNER && !user.hasOperationalAccess
+              ? "billing locked"
+              : user.role.replace("_", " ")}
           </Typography>
         </Box>
       </Box>

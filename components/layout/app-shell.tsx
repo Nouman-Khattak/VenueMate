@@ -163,7 +163,13 @@ export function AppShell({ user, children }: AppShellProps) {
 
 function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string }) {
   const workspace = workspaceThemes[user.role];
-  const navigation = getNavigationForRole(user.role);
+  const navigation = getNavigationForRole(user.role).filter((item) => {
+    if (user.role !== ADMIN_ROLES.OWNER || user.hasOperationalAccess) {
+      return true;
+    }
+
+    return item.href === "/subscription" || item.href === "/settings";
+  });
 
   return (
     <div className="flex flex-1 flex-col min-h-0 overflow-hidden">
@@ -182,7 +188,7 @@ function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string 
           </div>
         </div>
         <div className="mt-3 flex items-center justify-between">
-           <div className={cn(
+          <div className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[8px] font-bold uppercase tracking-[0.2em] border",
             workspace.pill
            )}>
@@ -194,7 +200,9 @@ function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string 
             )} />
             {user.role.replace("_", " ")}
           </div>
-          <span className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground/60">Verified</span>
+          <span className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground/60">
+            {user.role === ADMIN_ROLES.OWNER && !user.hasOperationalAccess ? "Billing locked" : "Verified"}
+          </span>
         </div>
       </div>
 

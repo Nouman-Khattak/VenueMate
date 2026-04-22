@@ -1,10 +1,10 @@
 import { MaterialPageHeader, MaterialPageContainer } from "@/components/material";
-import { requireOwnerUser } from "@/lib/auth/session";
+import { requireSubscribedOwnerUser } from "@/lib/auth/session";
 import { getBookings, getHalls, getVenues } from "@/lib/supabase/data";
 import { CalendarView } from "@/components/calendar/calendar-view";
 
 export default async function CalendarPage() {
-  const user = await requireOwnerUser();
+  const user = await requireSubscribedOwnerUser();
   const [bookings, halls, venues] = await Promise.all([getBookings(user), getHalls(user), getVenues(user)]);
 
   return (
