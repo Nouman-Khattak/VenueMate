@@ -322,3 +322,47 @@ USING (
         OR (auth.jwt() -> 'user_metadata' ->> 'role') = 'super_admin'
     )
 );
+
+CREATE TABLE IF NOT EXISTS public.decor_packages (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    venue_id UUID REFERENCES public.venues(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    description TEXT,
+    price NUMERIC(15, 2) NOT NULL,
+    image_url TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.bookings
+    ADD COLUMN IF NOT EXISTS decor_package_id UUID REFERENCES public.decor_packages(id) ON DELETE SET NULL;
+
+ALTER TABLE public.decor_packages ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Decor packages are publicly viewable" ON public.decor_packages;
+DROP POLICY IF EXISTS "Owners manage own decor packages" ON public.decor_packages;
+
+CREATE POLICY "Decor packages are publicly viewable" ON public.decor_packages
+FOR SELECT USING (TRUE);
+
+CREATE POLICY "Owners manage own decor packages" ON public.decor_packages
+FOR ALL USING (
+    EXISTS (
+        SELECT 1
+        FROM public.venues
+        WHERE venues.id = decor_packages.venue_id
+          AND venues.owner_id = auth.uid()
+    )
+)
+WITH CHECK (
+    EXISTS (
+        SELECT 1
+        FROM public.venues
+        WHERE venues.id = decor_packages.venue_id
+          AND venues.owner_id = auth.uid()
+    )
+);
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('decor', 'decor', TRUE)
+ON CONFLICT (id) DO NOTHING;

@@ -37,6 +37,14 @@ export const menuPackageSchema = z.object({
   slots: z.array(packageSlotSchema).optional()
 });
 
+export const decorPackageSchema = z.object({
+  venueId: z.string().uuid(),
+  name: z.string().min(2),
+  description: z.string().trim().max(500).optional(),
+  price: z.coerce.number().positive(),
+  imageUrl: z.string().optional()
+});
+
 export const extraServiceSchema = z.object({
   venueId: z.string().min(1),
   name: z.string().min(2),
