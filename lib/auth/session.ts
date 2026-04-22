@@ -33,6 +33,39 @@ function getDerivedSubscriptionStatus(
   return "inactive";
 }
 
+function buildMetadataFallbackUser(user: {
+  id: string;
+  email?: string | null;
+  created_at: string;
+  user_metadata?: {
+    role?: string;
+    full_name?: string;
+    phone_number?: string;
+    phone?: string;
+  };
+}): AdminUser | null {
+  const metaRole = user.user_metadata?.role;
+
+  if (
+    metaRole !== ADMIN_ROLES.SUPER_ADMIN &&
+    metaRole !== ADMIN_ROLES.OWNER
+  ) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    email: user.email ?? "",
+    fullName: user.user_metadata?.full_name || user.email || "VenueMate User",
+    role: metaRole,
+    phoneNumber: user.user_metadata?.phone_number || user.user_metadata?.phone,
+    isActive: true,
+    subscriptionStatus: "active",
+    hasOperationalAccess: true,
+    createdAt: user.created_at
+  };
+}
+
 export async function getCurrentAdminUser(): Promise<AdminUser | null> {
   const supabase = await createClient();
 
@@ -53,26 +86,18 @@ export async function getCurrentAdminUser(): Promise<AdminUser | null> {
 
     if (profileError) {
       console.error("Critical Profile Fetch Error:", profileError.message);
-      
-      // FALLBACK: If the database is blocked (RLS recursion) or out of sync,
-      // but Auth metadata confirms this is a Super Admin, allow access.
-      const metaRole = user.user_metadata?.role;
-      if (metaRole === ADMIN_ROLES.SUPER_ADMIN) {
-        return {
-          id: user.id,
-          email: user.email!,
-          fullName: user.user_metadata?.full_name || "Super Admin",
-          role: ADMIN_ROLES.SUPER_ADMIN,
-          isActive: true,
-          subscriptionStatus: "active",
-          hasOperationalAccess: true,
-          createdAt: user.created_at
-        };
-      }
-      return null;
+
+      // FALLBACK: If the database is temporarily out of sync but auth metadata
+      // confirms an admin/owner role, keep the session usable instead of
+      // bouncing the user back to /login.
+      return buildMetadataFallbackUser(user);
     }
 
-    if (!profile || !profile.is_active) {
+    if (!profile) {
+      return buildMetadataFallbackUser(user);
+    }
+
+    if (!profile.is_active) {
       return null;
     }
 

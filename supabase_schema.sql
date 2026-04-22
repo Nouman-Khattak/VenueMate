@@ -322,3 +322,106 @@ USING (
         OR (auth.jwt() -> 'user_metadata' ->> 'role') = 'super_admin'
     )
 );
+
+CREATE TABLE IF NOT EXISTS public.decor_packages (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    venue_id UUID REFERENCES public.venues(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    description TEXT,
+    price NUMERIC(15, 2) NOT NULL,
+    image_url TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.bookings
+    ADD COLUMN IF NOT EXISTS decor_package_id UUID REFERENCES public.decor_packages(id) ON DELETE SET NULL;
+
+ALTER TABLE public.decor_packages ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Decor packages are publicly viewable" ON public.decor_packages;
+DROP POLICY IF EXISTS "Owners manage own decor packages" ON public.decor_packages;
+DROP POLICY IF EXISTS "Owners insert own decor packages" ON public.decor_packages;
+DROP POLICY IF EXISTS "Owners update own decor packages" ON public.decor_packages;
+DROP POLICY IF EXISTS "Owners delete own decor packages" ON public.decor_packages;
+
+CREATE POLICY "Decor packages are publicly viewable" ON public.decor_packages
+FOR SELECT USING (TRUE);
+
+CREATE POLICY "Owners insert own decor packages" ON public.decor_packages
+FOR INSERT TO authenticated
+WITH CHECK (
+    EXISTS (
+        SELECT 1
+        FROM public.venues AS venue
+        WHERE venue.id = decor_packages.venue_id
+          AND venue.owner_id = auth.uid()
+    )
+);
+
+CREATE POLICY "Owners update own decor packages" ON public.decor_packages
+FOR UPDATE TO authenticated
+USING (
+    EXISTS (
+        SELECT 1
+        FROM public.venues AS venue
+        WHERE venue.id = decor_packages.venue_id
+          AND venue.owner_id = auth.uid()
+    )
+)
+WITH CHECK (
+    EXISTS (
+        SELECT 1
+        FROM public.venues AS venue
+        WHERE venue.id = decor_packages.venue_id
+          AND venue.owner_id = auth.uid()
+    )
+);
+
+CREATE POLICY "Owners delete own decor packages" ON public.decor_packages
+FOR DELETE TO authenticated
+USING (
+    EXISTS (
+        SELECT 1
+        FROM public.venues AS venue
+        WHERE venue.id = decor_packages.venue_id
+          AND venue.owner_id = auth.uid()
+    )
+);
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('decor', 'decor', TRUE)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Owners upload own decor images" ON storage.objects;
+DROP POLICY IF EXISTS "Public reads decor images" ON storage.objects;
+DROP POLICY IF EXISTS "Owners update own decor images" ON storage.objects;
+DROP POLICY IF EXISTS "Owners delete own decor images" ON storage.objects;
+
+CREATE POLICY "Owners upload own decor images" ON storage.objects
+FOR INSERT TO authenticated
+WITH CHECK (
+    bucket_id = 'decor'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+);
+
+CREATE POLICY "Public reads decor images" ON storage.objects
+FOR SELECT USING (bucket_id = 'decor');
+
+CREATE POLICY "Owners update own decor images" ON storage.objects
+FOR UPDATE TO authenticated
+USING (
+    bucket_id = 'decor'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+)
+WITH CHECK (
+    bucket_id = 'decor'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+);
+
+CREATE POLICY "Owners delete own decor images" ON storage.objects
+FOR DELETE TO authenticated
+USING (
+    bucket_id = 'decor'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+);

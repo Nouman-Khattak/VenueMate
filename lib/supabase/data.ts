@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import type {
   AdminRole,
   AdminUser,
+  DecorPackage,
   OwnerAccountOnboardingState,
   Booking,
   DailyReport,
@@ -173,6 +174,7 @@ export async function getInvoiceById(id: string, user: AdminUser): Promise<Invoi
           venues!inner(*)
         ),
         menu_packages(*),
+        decor_packages(*),
         booking_menu_selections(*, menu_items(*)),
         payments(*)
       )
@@ -283,6 +285,27 @@ export async function getMenuPackages(user: AdminUser): Promise<MenuPackage[]> {
   }));
 }
 
+export async function getDecorPackages(user: AdminUser): Promise<DecorPackage[]> {
+  assertOwnerScope(user);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("decor_packages")
+    .select("*, venues!inner(owner_id)")
+    .eq("venues.owner_id", user.id)
+    .order("name");
+  if (error) throw error;
+
+  return (data || []).map((row) => ({
+    id: row.id,
+    venueId: row.venue_id,
+    name: row.name,
+    description: row.description,
+    price: row.price,
+    imageUrl: row.image_url,
+    createdAt: row.created_at
+  }));
+}
+
 export async function getExtraServices(user: AdminUser): Promise<ExtraService[]> {
   assertOwnerScope(user);
   const supabase = await createClient();
@@ -306,7 +329,7 @@ export async function getBookings(user: AdminUser): Promise<Booking[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("bookings")
-    .select("*, halls!inner(venues!inner(owner_id)), menu_packages(*), booking_menu_selections(*, menu_items(*))")
+    .select("*, halls!inner(venues!inner(owner_id)), menu_packages(*), decor_packages(*), booking_menu_selections(*, menu_items(*))")
     .eq("halls.venues.owner_id", user.id)
     .order("date", { ascending: true });
   if (error) throw error;
@@ -324,11 +347,21 @@ export async function getBookings(user: AdminUser): Promise<Booking[]> {
     totalPrice: row.total_price,
     depositAmount: row.deposit_amount,
     menuPackageId: row.menu_package_id,
+    decorPackageId: row.decor_package_id,
     menuPackage: row.menu_packages ? {
       id: row.menu_packages.id,
       name: row.menu_packages.name,
       pricePerHead: row.menu_packages.price_per_head,
       createdAt: row.menu_packages.created_at
+    } : undefined,
+    decorPackage: row.decor_packages ? {
+      id: row.decor_packages.id,
+      venueId: row.decor_packages.venue_id,
+      name: row.decor_packages.name,
+      description: row.decor_packages.description,
+      price: row.decor_packages.price,
+      imageUrl: row.decor_packages.image_url,
+      createdAt: row.decor_packages.created_at
     } : undefined,
     items: row.booking_menu_selections?.map((sel: any) => ({
       id: sel.id,

@@ -161,6 +161,16 @@ export interface MenuPackage {
   slots?: PackageSlot[];
 }
 
+export interface DecorPackage {
+  id: string;
+  venueId: string;
+  name: string;
+  description?: string;
+  price: number;
+  imageUrl?: string;
+  createdAt: string;
+}
+
 export interface ExtraService {
   id: string;
   venueId: string;
@@ -188,6 +198,8 @@ export interface Booking {
   guestCount: number;
   menuPackageId: string;
   menuPackage?: MenuPackage;
+  decorPackageId?: string;
+  decorPackage?: DecorPackage;
   items?: BookingMenuSelection[];
   extraServiceIds: string[];
   totalPrice: number;

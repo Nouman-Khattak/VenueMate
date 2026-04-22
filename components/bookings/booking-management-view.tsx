@@ -12,6 +12,7 @@ import {
   Info,
   CreditCard,
   MessageSquareQuote,
+  Sparkles,
   Utensils,
   ExternalLink,
   Eye,
@@ -150,6 +151,41 @@ export function BookingManagementView({
                   <div className="flex items-center gap-2 rounded-2xl bg-muted/20 p-4 border border-dashed border-border/60">
                     <Info size={14} className="text-muted-foreground/40" />
                     <p className="text-[10px] font-medium text-muted-foreground/60 uppercase tracking-widest">No specific dishes recorded for this booking</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-[2rem] border border-border/30 bg-primary/5 p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+                      <Sparkles size={20} />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60">Decor Selection</p>
+                      <h4 className="font-bodoni text-xl font-bold text-foreground">
+                        {booking.decorPackage?.name || "No decor selected"}
+                      </h4>
+                    </div>
+                  </div>
+                  {booking.decorPackage && (
+                    <div className="text-right">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Flat Rate</p>
+                      <p className="font-bold text-foreground">{formatCurrency(booking.decorPackage.price)}</p>
+                    </div>
+                  )}
+                </div>
+
+                {booking.decorPackage?.description ? (
+                  <p className="text-sm font-medium leading-relaxed text-muted-foreground">
+                    {booking.decorPackage.description}
+                  </p>
+                ) : (
+                  <div className="flex items-center gap-2 rounded-2xl border border-dashed border-border/60 bg-muted/20 p-4">
+                    <Info size={14} className="text-muted-foreground/40" />
+                    <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground/60">
+                      {booking.decorPackage ? "No decor notes recorded for this booking" : "Customer did not choose a decor package"}
+                    </p>
                   </div>
                 )}
               </div>

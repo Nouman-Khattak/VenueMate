@@ -19,6 +19,7 @@ export function InvoiceTemplate({ invoice }: InvoiceTemplateProps) {
   const hallRent = Number(hall?.hall_rent) || 0;
   const menuPrice = Number(booking?.menu_packages?.price_per_head) || 0;
   const menuTotal = menuPrice * guestCount;
+  const decorPrice = Number(booking?.decor_packages?.price) || 0;
   
   // Payments logic
   const payments = booking?.payments || [];
@@ -145,6 +146,17 @@ export function InvoiceTemplate({ invoice }: InvoiceTemplateProps) {
                     <td className="px-6 py-5 text-center text-sm font-medium text-slate-600">{guestCount} Guests</td>
                     <td className="px-6 py-5 text-center text-sm font-medium text-slate-600">{formatCurrency(menuPrice)}</td>
                     <td className="px-6 py-5 text-right font-bold text-slate-900">{formatCurrency(menuTotal)}</td>
+                  </tr>
+                )}
+                {decorPrice > 0 && (
+                  <tr>
+                    <td className="px-6 py-5">
+                      <p className="font-bold text-slate-900">Decor Package</p>
+                      <p className="text-xs text-slate-500">{booking?.decor_packages?.name || "Venue Decor"}</p>
+                    </td>
+                    <td className="px-6 py-5 text-center text-sm font-medium text-slate-600">Fixed</td>
+                    <td className="px-6 py-5 text-center text-sm font-medium text-slate-600">{formatCurrency(decorPrice)}</td>
+                    <td className="px-6 py-5 text-right font-bold text-slate-900">{formatCurrency(decorPrice)}</td>
                   </tr>
                 )}
                 <tr className="bg-slate-50/50">
