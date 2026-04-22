@@ -7,12 +7,20 @@ import { decorPackageSchema } from "@/lib/schemas/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { DecorPackage } from "@/types";
 
-function getDecorActionErrorMessage(error: unknown, fallback: string) {
+function getDecorActionErrorMessage(
+  error: unknown,
+  fallback: string,
+  context: "decor-package" | "storage" = "decor-package"
+) {
   if (!(error instanceof Error)) {
     return fallback;
   }
 
   if (error.message.toLowerCase().includes("row-level security")) {
+    if (context === "storage") {
+      return "Unable to upload decor image. Please confirm the latest decor storage policies have been applied in Supabase.";
+    }
+
     return "Unable to save decor package. Please confirm the selected venue belongs to your owner account and the latest decor RLS migration has been applied.";
   }
 
@@ -34,7 +42,9 @@ async function uploadDecorImage(
 
   if (uploadError) {
     if (!uploadError.message.includes("not found")) {
-      throw uploadError;
+      throw new Error(
+        getDecorActionErrorMessage(uploadError, uploadError.message, "storage")
+      );
     }
 
     const { error: venueBucketError } = await supabase.storage
@@ -42,7 +52,9 @@ async function uploadDecorImage(
       .upload(filePath, file);
 
     if (venueBucketError) {
-      throw venueBucketError;
+      throw new Error(
+        getDecorActionErrorMessage(venueBucketError, venueBucketError.message, "storage")
+      );
     }
 
     return supabase.storage.from("venues").getPublicUrl(filePath).data.publicUrl;
