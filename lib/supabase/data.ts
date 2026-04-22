@@ -293,14 +293,14 @@ export async function getAdminUsers() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("*, venues(count, halls(count))")
+    .select("*, venues(id, halls(id))")
     .order("created_at", { ascending: false });
 
   if (error) throw error;
 
   return (data || []).map((profile: any) => {
     const venueCount = profile.venues?.length ?? 0;
-    const hallCount = profile.venues?.reduce((sum: number, v: any) => sum + (v.halls?.[0]?.count ?? 0), 0) ?? 0;
+    const hallCount = profile.venues?.reduce((sum: number, v: any) => sum + (v.halls?.length ?? 0), 0) ?? 0;
     
     return {
       id: profile.id,
