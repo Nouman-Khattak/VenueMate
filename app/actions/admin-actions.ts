@@ -61,6 +61,7 @@ export async function provisionOwnerAction(formData: FormData) {
     }
 
     revalidatePath("/admin/users");
+    revalidatePath("/dashboard");
     
     return { 
       success: true, 
@@ -69,6 +70,75 @@ export async function provisionOwnerAction(formData: FormData) {
 
   } catch (err: any) {
     console.error("Provisioning error:", err);
+    return { error: err.message || "An unexpected error occurred." };
+  }
+}
+
+export async function setOwnerAccountStatusAction(payload: {
+  ownerId: string;
+  isActive: boolean;
+}) {
+  try {
+    const adminUser = await requireAdminUser();
+
+    if (adminUser.role !== "super_admin") {
+      return { error: "Unauthorized. Only Super Admins can manage owner accounts." };
+    }
+
+    if (!payload.ownerId) {
+      return { error: "Owner account id is required." };
+    }
+
+    const cookieStore = await cookies();
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        cookies: {
+          getAll() {
+            return cookieStore.getAll();
+          },
+          setAll(cookiesToSet) {
+            try {
+              cookiesToSet.forEach(({ name, value, options }) =>
+                cookieStore.set(name, value, options)
+              );
+            } catch {}
+          },
+        },
+      }
+    );
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id, role, is_active")
+      .eq("id", payload.ownerId)
+      .single();
+
+    if (profileError || !profile) {
+      return { error: "Owner account not found." };
+    }
+
+    if (profile.role !== "owner") {
+      return { error: "Only owner accounts can be managed from this workspace." };
+    }
+
+    const { error } = await supabase
+      .from("profiles")
+      .update({ is_active: payload.isActive })
+      .eq("id", payload.ownerId)
+      .eq("role", "owner");
+
+    if (error) {
+      return { error: error.message || "Failed to update owner account status." };
+    }
+
+    revalidatePath("/admin/users");
+    revalidatePath("/dashboard");
+
+    return { success: true };
+  } catch (err: any) {
+    console.error("Owner account status update error:", err);
     return { error: err.message || "An unexpected error occurred." };
   }
 }

@@ -50,3 +50,23 @@ export async function requireAdminUser(): Promise<AdminUser> {
 
   return user;
 }
+
+export async function requireOwnerUser(): Promise<AdminUser> {
+  const user = await requireAdminUser();
+
+  if (user.role !== "owner") {
+    redirect("/dashboard");
+  }
+
+  return user;
+}
+
+export async function requireSuperAdminUser(): Promise<AdminUser> {
+  const user = await requireAdminUser();
+
+  if (user.role !== "super_admin") {
+    redirect("/dashboard");
+  }
+
+  return user;
+}

@@ -14,75 +14,120 @@ import {
 export interface NavItem {
   href: string;
   label: string;
-  roles: AdminRole[];
   icon: typeof LayoutDashboard;
 }
 
-export const navigation: NavItem[] = [
+export interface WorkspaceTheme {
+  badge: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  sidebarTone: string;
+  activeItem: string;
+  activeItemText: string;
+  activeIcon: string;
+  accentText: string;
+  pill: string;
+}
+
+export const ownerNavigation: NavItem[] = [
   {
     href: "/dashboard",
     label: "Dashboard",
-    roles: ["owner", "super_admin"],
     icon: LayoutDashboard
   },
   {
     href: "/venues",
     label: "Venues",
-    roles: ["owner", "super_admin"],
     icon: Building2
   },
   {
     href: "/halls",
     label: "Halls",
-    roles: ["owner", "super_admin"],
     icon: Building2
   },
   {
     href: "/bookings",
     label: "Bookings",
-    roles: ["owner", "super_admin"],
     icon: CalendarDays
   },
   {
     href: "/invoices",
     label: "Invoices",
-    roles: ["owner", "super_admin"],
     icon: Receipt
   },
   {
     href: "/calendar",
     label: "Calendar",
-    roles: ["owner", "super_admin"],
     icon: CalendarDays
   },
   {
     href: "/reports",
     label: "Reports",
-    roles: ["owner", "super_admin"],
     icon: ChartColumnBig
   },
   {
     href: "/notifications",
     label: "Notifications",
-    roles: ["owner", "super_admin"],
     icon: Bell
   },
   {
     href: "/menu",
     label: "Menu Management",
-    roles: ["owner", "super_admin"],
     icon: Utensils
   },
   {
     href: "/settings",
     label: "Settings",
-    roles: ["owner", "super_admin"],
     icon: Settings
+  }
+];
+
+export const superAdminNavigation: NavItem[] = [
+  {
+    href: "/dashboard",
+    label: "Overview",
+    icon: LayoutDashboard
   },
   {
     href: "/admin/users",
-    label: "Admin Users",
-    roles: ["super_admin"],
+    label: "Owner Accounts",
     icon: Users
+  },
+  {
+    href: "/settings",
+    label: "Settings",
+    icon: Settings
   }
 ];
+
+export const workspaceThemes: Record<AdminRole, WorkspaceTheme> = {
+  owner: {
+    badge: "Elite System Active",
+    eyebrow: "Owner operations",
+    title: "Management Suite",
+    subtitle: "Venues, bookings, menus, and revenue operations stay with each hall owner.",
+    sidebarTone: "bg-secondary/10 border-secondary/20 text-secondary",
+    activeItem: "bg-secondary shadow-lg shadow-secondary/20",
+    activeItemText: "text-primary",
+    activeIcon: "text-primary scale-110",
+    accentText: "text-secondary",
+    pill: "bg-secondary/10 border-secondary/20 text-secondary"
+  },
+  super_admin: {
+    badge: "Platform Command",
+    eyebrow: "Super admin",
+    title: "Control Deck",
+    subtitle: "Provision owners, monitor account health, and keep platform governance separated from venue operations.",
+    sidebarTone: "bg-sky-500/10 border-sky-500/20 text-sky-600 dark:text-sky-300",
+    activeItem: "bg-sky-500 shadow-lg shadow-sky-500/20",
+    activeItemText: "text-slate-950",
+    activeIcon: "text-slate-950 scale-110",
+    accentText: "text-sky-600 dark:text-sky-300",
+    pill: "bg-sky-500/10 border-sky-500/20 text-sky-600 dark:text-sky-300"
+  }
+};
+
+export function getNavigationForRole(role: AdminRole): NavItem[] {
+  return role === "super_admin" ? superAdminNavigation : ownerNavigation;
+}

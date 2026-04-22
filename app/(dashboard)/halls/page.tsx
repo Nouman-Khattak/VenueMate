@@ -1,10 +1,10 @@
 import { HallManagementView } from "@/components/halls/hall-management-view";
 import { MaterialPageHeader, MaterialPageContainer } from "@/components/material";
-import { requireAdminUser } from "@/lib/auth/session";
+import { requireOwnerUser } from "@/lib/auth/session";
 import { getHalls, getVenues } from "@/lib/supabase/data";
 
 export default async function HallsPage() {
-  const user = await requireAdminUser();
+  const user = await requireOwnerUser();
   const [halls, venues] = await Promise.all([
     getHalls(user),
     getVenues(user)

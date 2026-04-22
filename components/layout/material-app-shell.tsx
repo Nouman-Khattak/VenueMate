@@ -31,7 +31,7 @@ import NotificationsIcon from "@mui/icons-material/Notifications";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { navigation } from "@/lib/constants/navigation";
+import { getNavigationForRole } from "@/lib/constants/navigation";
 import type { AdminUser } from "@/types";
 import { LogoutButton } from "@/components/layout/logout-button";
 
@@ -58,7 +58,7 @@ export function MaterialAppShell({ user, children }: MaterialAppShellProps) {
   };
 
   // Filter navigation items by user role
-  const navItems = navigation.filter((item) => item.roles.includes(user.role));
+  const navItems = getNavigationForRole(user.role);
 
   // Sidebar content component
   const drawerContent = (

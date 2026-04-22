@@ -1,11 +1,11 @@
 import { getInvoices } from "@/lib/supabase/data";
-import { requireAdminUser } from "@/lib/auth/session";
+import { requireOwnerUser } from "@/lib/auth/session";
 import { MaterialPageHeader, MaterialPageContainer } from "@/components/material";
 import { InvoiceList } from "@/components/dashboard/invoice-list";
 import { Suspense } from "react";
 
 export default async function InvoicesPage() {
-  const user = await requireAdminUser();
+  const user = await requireOwnerUser();
   const invoices = await getInvoices(user);
 
   return (

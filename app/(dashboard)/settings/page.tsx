@@ -5,12 +5,16 @@ import { CardContent } from "@mui/material";
 
 export default async function SettingsPage() {
   const user = await requireAdminUser();
+  const subtitle =
+    user.role === "super_admin"
+      ? "Manage your platform admin identity while owner business settings remain isolated in the owner workspace."
+      : "Manage admin profile details, role visibility, and notification preferences.";
 
   return (
     <MaterialPageContainer>
       <MaterialPageHeader
         title="Settings"
-        subtitle="Manage admin profile details, role visibility, and notification preferences."
+        subtitle={subtitle}
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
