@@ -6,8 +6,9 @@ import { BellDot, LogOut, Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { navigation } from "@/lib/constants/navigation";
-import type { AdminUser } from "@/types";
+import { getNavigationForRole, workspaceThemes } from "@/lib/constants/navigation";
+import { ADMIN_ROLES, type AdminUser } from "@/types";
+import { cn } from "@/lib/utils/cn";
 
 import { Logo } from "@/components/shared/logo";
 import { LogoutButton } from "@/components/layout/logout-button";
@@ -21,6 +22,7 @@ interface AppShellProps {
 export function AppShell({ user, children }: AppShellProps) {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const workspace = workspaceThemes[user.role];
 
   // Close mobile menu when pathname changes
   useEffect(() => {
@@ -98,16 +100,33 @@ export function AppShell({ user, children }: AppShellProps) {
                 <motion.div 
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="inline-flex items-center gap-2 rounded-full bg-secondary/10 px-4 py-1.5 border border-secondary/20 shadow-sm"
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full px-4 py-1.5 border shadow-sm",
+                    workspace.pill
+                  )}
                 >
-                  <div className="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse" />
-                  <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-secondary">
-                    Elite System Active
+                  <div
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full animate-pulse",
+                      user.role === ADMIN_ROLES.SUPER_ADMIN ? "bg-sky-500" : "bg-secondary"
+                    )}
+                  />
+                  <span className={cn("text-[10px] font-bold uppercase tracking-[0.3em]", workspace.accentText)}>
+                    {workspace.badge}
                   </span>
                 </motion.div>
-                <h1 className="mt-4 font-bodoni text-4xl font-bold tracking-tight text-foreground md:text-4xl">
-                  Management <span className="text-muted-foreground/80 italic font-medium">Suite</span>
+                <p className={cn("mt-4 text-[11px] font-bold uppercase tracking-[0.35em]", workspace.accentText)}>
+                  {workspace.eyebrow}
+                </p>
+                <h1 className="mt-2 font-bodoni text-4xl font-bold tracking-tight text-foreground md:text-4xl">
+                  {workspace.title.split(" ")[0]}{" "}
+                  <span className="text-muted-foreground/80 italic font-medium">
+                    {workspace.title.split(" ").slice(1).join(" ")}
+                  </span>
                 </h1>
+                <p className="max-w-2xl text-sm text-muted-foreground/80 md:text-base">
+                  {workspace.subtitle}
+                </p>
               </div>
 
               <div className="flex items-center gap-5">
@@ -143,12 +162,18 @@ export function AppShell({ user, children }: AppShellProps) {
 }
 
 function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string }) {
+  const workspace = workspaceThemes[user.role];
+  const navigation = getNavigationForRole(user.role);
+
   return (
     <div className="flex flex-1 flex-col min-h-0 overflow-hidden">
       {/* User Profile Summary - Compressed */}
       <div className="mt-4 rounded-3xl bg-muted/20 p-4 border border-border/30 transition-all hover:bg-muted/30">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 shrink-0 rounded-full bg-secondary/10 flex items-center justify-center border border-secondary/20 text-secondary font-bodoni font-bold italic text-sm">
+          <div className={cn(
+            "h-8 w-8 shrink-0 rounded-full flex items-center justify-center border font-bodoni font-bold italic text-sm",
+            workspace.sidebarTone
+          )}>
             {user.fullName[0]}
           </div>
           <div className="min-w-0">
@@ -157,8 +182,16 @@ function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string 
           </div>
         </div>
         <div className="mt-3 flex items-center justify-between">
-           <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary/10 px-3 py-1 text-[8px] font-bold uppercase tracking-[0.2em] text-secondary border border-secondary/20">
-            <div className="h-1 w-1 rounded-full bg-secondary shadow-[0_0_8px_rgba(202,138,4,0.4)] animate-pulse" />
+           <div className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[8px] font-bold uppercase tracking-[0.2em] border",
+            workspace.pill
+           )}>
+            <div className={cn(
+              "h-1 w-1 rounded-full animate-pulse",
+              user.role === ADMIN_ROLES.SUPER_ADMIN
+                ? "bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.4)]"
+                : "bg-secondary shadow-[0_0_8px_rgba(202,138,4,0.4)]"
+            )} />
             {user.role.replace("_", " ")}
           </div>
           <span className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground/60">Verified</span>
@@ -167,11 +200,9 @@ function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string 
 
       {/* Navigation */}
       <nav className="mt-4 flex-1 space-y-0.5 overflow-y-auto pr-2 -mr-2 min-h-0 no-scrollbar">
-        {navigation
-          .filter((item) => item.roles.includes(user.role))
-          .map((item) => {
+        {navigation.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             return (
               <Link
@@ -182,19 +213,32 @@ function SidebarContent({ user, pathname }: { user: AdminUser, pathname: string 
                 {isActive && (
                   <motion.div
                     layoutId="nav-pill"
-                    className="absolute inset-0 z-0 rounded-2xl bg-secondary shadow-lg shadow-secondary/20"
+                    className={cn(
+                      "absolute inset-0 z-0 rounded-2xl",
+                      workspace.activeItem
+                    )}
                     transition={{ type: "spring", bounce: 0.1, duration: 0.6 }}
                   />
                 )}
                 <Icon 
                   size={16}
-                  className={`relative z-10 transition-all duration-500 ${
-                    isActive ? "text-primary scale-110" : "text-muted-foreground/80 group-hover:text-secondary group-hover:scale-110"
-                  }`}
+                  className={cn(
+                    "relative z-10 transition-all duration-500",
+                    isActive
+                      ? workspace.activeIcon
+                      : user.role === ADMIN_ROLES.SUPER_ADMIN
+                        ? "text-muted-foreground/80 group-hover:text-sky-500 group-hover:scale-110"
+                        : "text-muted-foreground/80 group-hover:text-secondary group-hover:scale-110"
+                  )}
                 />
-                <span className={`relative z-10 transition-all duration-500 ${
-                  isActive ? "text-primary" : "text-muted-foreground/80 group-hover:text-secondary"
-                }`}>
+                <span className={cn(
+                  "relative z-10 transition-all duration-500",
+                  isActive
+                    ? workspace.activeItemText
+                    : user.role === ADMIN_ROLES.SUPER_ADMIN
+                      ? "text-muted-foreground/80 group-hover:text-sky-500"
+                      : "text-muted-foreground/80 group-hover:text-secondary"
+                )}>
                   {item.label}
                 </span>
               </Link>

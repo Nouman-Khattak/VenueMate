@@ -1,4 +1,4 @@
-import { requireAdminUser } from "@/lib/auth/session";
+import { requireOwnerUser } from "@/lib/auth/session";
 import { getVenues } from "@/lib/supabase/data";
 import { getHallMenuData } from "@/app/actions/menu-actions";
 import { MenuManagementView } from "@/components/menu/menu-management-view";
@@ -9,7 +9,7 @@ export default async function MenuPage({
 }: {
   searchParams: Promise<{ venueId?: string }>;
 }) {
-  const user = await requireAdminUser();
+  const user = await requireOwnerUser();
   const venues = await getVenues(user);
   
   const { venueId } = await searchParams;

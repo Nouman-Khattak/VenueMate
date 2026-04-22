@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import type {
+  AdminRole,
   AdminUser,
+  OwnerAccountOnboardingState,
   Booking,
   DailyReport,
   DashboardMetrics,
@@ -10,22 +12,46 @@ import type {
   MenuPackage,
   MonthlyReport,
   NotificationItem,
+  OwnerAccountSummary,
   Payment,
+  SuperAdminOverview,
   Venue
 } from "@/types";
+import { ADMIN_ROLES } from "@/types";
+
+function assertOwnerScope(user: AdminUser) {
+  if (user.role !== ADMIN_ROLES.OWNER) {
+    throw new Error("Owner scope required");
+  }
+}
+
+function mapOwnerAccount(profile: any): OwnerAccountSummary {
+  const venueCount = profile.venues?.length ?? 0;
+  const hallCount = profile.venues?.reduce((sum: number, venue: any) => sum + (venue.halls?.length ?? 0), 0) ?? 0;
+  const onboardingState: OwnerAccountOnboardingState =
+    venueCount === 0 ? "account_ready" : hallCount === 0 ? "venue_pending" : "portfolio_ready";
+
+  return {
+    id: profile.id,
+    fullName: profile.full_name,
+    email: profile.email,
+    role: profile.role as AdminRole,
+    isActive: profile.is_active,
+    createdAt: profile.created_at,
+    venueCount,
+    hallCount,
+    onboardingState
+  };
+}
 
 export async function getInvoices(user: AdminUser): Promise<Invoice[]> {
+  assertOwnerScope(user);
   const supabase = await createClient();
-  let query = supabase
+  const { data, error } = await supabase
     .from("invoices")
     .select("*, bookings!inner(customer_name, event_type, date, halls!inner(name, venues!inner(owner_id)))")
+    .eq("bookings.halls.venues.owner_id", user.id)
     .order("created_at", { ascending: false });
-
-  if (user.role === "owner") {
-    query = query.eq("bookings.halls.venues.owner_id", user.id);
-  }
-
-  const { data, error } = await query;
   if (error) throw error;
 
   return (data || []).map((row: any) => ({
@@ -48,8 +74,9 @@ export async function getInvoices(user: AdminUser): Promise<Invoice[]> {
 }
 
 export async function getInvoiceById(id: string, user: AdminUser): Promise<Invoice | null> {
+  assertOwnerScope(user);
   const supabase = await createClient();
-  let query = supabase
+  const { data, error } = await supabase
     .from("invoices")
     .select(`
       *,
@@ -65,9 +92,8 @@ export async function getInvoiceById(id: string, user: AdminUser): Promise<Invoi
       )
     `)
     .eq("id", id)
+    .eq("bookings.halls.venues.owner_id", user.id)
     .single();
-
-  const { data, error } = await query;
   if (error) return null;
 
   // Manual RLS check for safety if needed, though Supabase RLS handles it
@@ -87,6 +113,7 @@ export async function getInvoiceById(id: string, user: AdminUser): Promise<Invoi
 }
 
 export async function getDashboardMetrics(user: AdminUser): Promise<DashboardMetrics> {
+  assertOwnerScope(user);
   const [bookings, payments, venues, halls] = await Promise.all([
     getBookings(user),
     getPayments(user),
@@ -107,14 +134,13 @@ export async function getDashboardMetrics(user: AdminUser): Promise<DashboardMet
 }
 
 export async function getVenues(user: AdminUser): Promise<Venue[]> {
+  assertOwnerScope(user);
   const supabase = await createClient();
-  let query = supabase.from("venues").select("*").order("created_at", { ascending: false });
-
-  if (user.role === "owner") {
-    query = query.eq("owner_id", user.id);
-  }
-
-  const { data, error } = await query;
+  const { data, error } = await supabase
+    .from("venues")
+    .select("*")
+    .eq("owner_id", user.id)
+    .order("created_at", { ascending: false });
   if (error) throw error;
 
   return (data || []).map((row) => ({
@@ -132,15 +158,13 @@ export async function getVenues(user: AdminUser): Promise<Venue[]> {
 }
 
 export async function getHalls(user: AdminUser): Promise<Hall[]> {
+  assertOwnerScope(user);
   const supabase = await createClient();
-  // Join with venues to check owner_id
-  let query = supabase.from("halls").select("*, venues!inner(owner_id)").order("created_at", { ascending: false });
-
-  if (user.role === "owner") {
-    query = query.eq("venues.owner_id", user.id);
-  }
-
-  const { data, error } = await query;
+  const { data, error } = await supabase
+    .from("halls")
+    .select("*, venues!inner(owner_id)")
+    .eq("venues.owner_id", user.id)
+    .order("created_at", { ascending: false });
   if (error) throw error;
 
   return (data || []).map((row) => ({
@@ -155,14 +179,12 @@ export async function getHalls(user: AdminUser): Promise<Hall[]> {
 }
 
 export async function getMenuPackages(user: AdminUser): Promise<MenuPackage[]> {
+  assertOwnerScope(user);
   const supabase = await createClient();
-  let query = supabase.from("menu_packages").select("*, venues!inner(owner_id)");
-
-  if (user.role === "owner") {
-    query = query.eq("venues.owner_id", user.id);
-  }
-
-  const { data, error } = await query;
+  const { data, error } = await supabase
+    .from("menu_packages")
+    .select("*, venues!inner(owner_id)")
+    .eq("venues.owner_id", user.id);
   if (error) throw error;
 
   return (data || []).map((row) => ({
@@ -176,14 +198,12 @@ export async function getMenuPackages(user: AdminUser): Promise<MenuPackage[]> {
 }
 
 export async function getExtraServices(user: AdminUser): Promise<ExtraService[]> {
+  assertOwnerScope(user);
   const supabase = await createClient();
-  let query = supabase.from("extra_services").select("*, venues!inner(owner_id)");
-
-  if (user.role === "owner") {
-    query = query.eq("venues.owner_id", user.id);
-  }
-
-  const { data, error } = await query;
+  const { data, error } = await supabase
+    .from("extra_services")
+    .select("*, venues!inner(owner_id)")
+    .eq("venues.owner_id", user.id);
   if (error) throw error;
 
   return (data || []).map((row) => ({
@@ -196,17 +216,13 @@ export async function getExtraServices(user: AdminUser): Promise<ExtraService[]>
 }
 
 export async function getBookings(user: AdminUser): Promise<Booking[]> {
+  assertOwnerScope(user);
   const supabase = await createClient();
-  let query = supabase
+  const { data, error } = await supabase
     .from("bookings")
     .select("*, halls!inner(venues!inner(owner_id)), menu_packages(*), booking_menu_selections(*, menu_items(*))")
+    .eq("halls.venues.owner_id", user.id)
     .order("date", { ascending: true });
-
-  if (user.role === "owner") {
-    query = query.eq("halls.venues.owner_id", user.id);
-  }
-
-  const { data, error } = await query;
   if (error) throw error;
 
   return (data || []).map((row: any) => ({
@@ -245,14 +261,13 @@ export async function getBookings(user: AdminUser): Promise<Booking[]> {
 }
 
 export async function getPayments(user: AdminUser): Promise<Payment[]> {
+  assertOwnerScope(user);
   const supabase = await createClient();
-  let query = supabase.from("payments").select("*, bookings!inner(hall_id, halls!inner(venues!inner(owner_id)))").order("created_at", { ascending: false });
-
-  if (user.role === "owner") {
-    query = query.eq("bookings.halls.venues.owner_id", user.id);
-  }
-
-  const { data, error } = await query;
+  const { data, error } = await supabase
+    .from("payments")
+    .select("*, bookings!inner(hall_id, halls!inner(venues!inner(owner_id)))")
+    .eq("bookings.halls.venues.owner_id", user.id)
+    .order("created_at", { ascending: false });
   if (error) throw error;
 
   return (data || []).map((row) => ({
@@ -269,6 +284,7 @@ export async function getPayments(user: AdminUser): Promise<Payment[]> {
 }
 
 export async function getNotifications(user: AdminUser): Promise<NotificationItem[]> {
+  assertOwnerScope(user);
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("notifications")
@@ -289,35 +305,39 @@ export async function getNotifications(user: AdminUser): Promise<NotificationIte
   })) as NotificationItem[];
 }
 
-export async function getAdminUsers() {
+export async function getOwnerAccounts(): Promise<OwnerAccountSummary[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("*, venues(id, halls(id))")
+    .select("id, full_name, email, role, is_active, created_at, venues(id, halls(id))")
+    .eq("role", ADMIN_ROLES.OWNER)
     .order("created_at", { ascending: false });
 
   if (error) throw error;
 
-  return (data || []).map((profile: any) => {
-    const venueCount = profile.venues?.length ?? 0;
-    const hallCount = profile.venues?.reduce((sum: number, v: any) => sum + (v.halls?.length ?? 0), 0) ?? 0;
-    
-    return {
-      id: profile.id,
-      fullName: profile.full_name,
-      email: profile.email,
-      role: profile.role,
-      isActive: profile.is_active,
-      venueCount,
-      hallCount
-    };
-  });
+  return (data || []).map(mapOwnerAccount);
+}
+
+export async function getSuperAdminOverview(): Promise<SuperAdminOverview> {
+  const ownerAccounts = await getOwnerAccounts();
+
+  return {
+    totalOwners: ownerAccounts.length,
+    activeOwners: ownerAccounts.filter((owner) => owner.isActive).length,
+    inactiveOwners: ownerAccounts.filter((owner) => !owner.isActive).length,
+    pendingSetupOwners: ownerAccounts.filter((owner) => owner.onboardingState !== "portfolio_ready").length,
+    portfolioReadyOwners: ownerAccounts.filter((owner) => owner.onboardingState === "portfolio_ready").length,
+    totalVenues: ownerAccounts.reduce((sum, owner) => sum + owner.venueCount, 0),
+    totalHalls: ownerAccounts.reduce((sum, owner) => sum + owner.hallCount, 0),
+    recentOwners: ownerAccounts.slice(0, 5)
+  };
 }
 
 export async function getReports(user: AdminUser): Promise<{
   daily: DailyReport[];
   monthly: MonthlyReport[];
 }> {
+  assertOwnerScope(user);
   return {
     daily: [],
     monthly: []

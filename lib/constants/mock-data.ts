@@ -1,4 +1,5 @@
 import type {
+  AdminRole,
   AdminUser,
   Booking,
   DailyReport,
@@ -11,12 +12,13 @@ import type {
   Payment,
   Venue
 } from "@/types";
+import { ADMIN_ROLES } from "@/types";
 
 export const demoAdminUser: AdminUser = {
   id: "demo-super-admin",
   email: "admin@venuemate.pk",
   fullName: "VenueMate Admin",
-  role: "super_admin",
+  role: ADMIN_ROLES.SUPER_ADMIN,
   isActive: true,
   createdAt: "2026-04-01T10:00:00.000Z"
 };
@@ -202,4 +204,3 @@ export const demoDashboardMetrics: DashboardMetrics = {
   totalVenues: 1,
   totalHalls: 2
 };
-

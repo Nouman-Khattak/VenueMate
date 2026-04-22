@@ -1,10 +1,10 @@
 import { NotificationsView } from "@/components/notifications/notifications-view";
 import { MaterialPageHeader, MaterialPageContainer } from "@/components/material";
-import { requireAdminUser } from "@/lib/auth/session";
+import { requireOwnerUser } from "@/lib/auth/session";
 import { getNotifications } from "@/lib/supabase/data";
 
 export default async function NotificationsPage() {
-  const user = await requireAdminUser();
+  const user = await requireOwnerUser();
   const notifications = await getNotifications(user);
 
   return (

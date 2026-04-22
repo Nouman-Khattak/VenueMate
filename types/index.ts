@@ -1,4 +1,10 @@
-export type AdminRole = "owner" | "super_admin";
+export const ADMIN_ROLES = {
+  OWNER: "owner",
+  SUPER_ADMIN: "super_admin"
+} as const;
+
+export type AdminRole = (typeof ADMIN_ROLES)[keyof typeof ADMIN_ROLES];
+export type OwnerAccountOnboardingState = "account_ready" | "venue_pending" | "portfolio_ready";
 export type BookingStatus =
   | "pending"
   | "approved"
@@ -195,4 +201,27 @@ export interface DashboardMetrics {
   occupancyRate: number;
   totalVenues: number;
   totalHalls: number;
+}
+
+export interface OwnerAccountSummary {
+  id: string;
+  fullName: string;
+  email: string;
+  role: AdminRole;
+  isActive: boolean;
+  createdAt: string;
+  venueCount: number;
+  hallCount: number;
+  onboardingState: OwnerAccountOnboardingState;
+}
+
+export interface SuperAdminOverview {
+  totalOwners: number;
+  activeOwners: number;
+  inactiveOwners: number;
+  pendingSetupOwners: number;
+  portfolioReadyOwners: number;
+  totalVenues: number;
+  totalHalls: number;
+  recentOwners: OwnerAccountSummary[];
 }

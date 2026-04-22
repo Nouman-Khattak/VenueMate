@@ -130,24 +130,42 @@ ALTER TABLE public.hall_slots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 
--- Profiles: Users see own profile
-CREATE POLICY "Profiles are viewable by owner" ON public.profiles FOR SELECT USING (auth.uid() = id);
+-- Reset baseline policies before recreating them for the super-admin workspace split
+DROP POLICY IF EXISTS "Profiles are viewable by owner" ON public.profiles;
+DROP POLICY IF EXISTS "Super admins review owner profiles" ON public.profiles;
+DROP POLICY IF EXISTS "Super admins manage owner activation" ON public.profiles;
+DROP POLICY IF EXISTS "Owners manage own halls" ON public.halls;
+DROP POLICY IF EXISTS "Owners see hall bookings" ON public.bookings;
+DROP POLICY IF EXISTS "Owners update hall bookings" ON public.bookings;
 
--- Halls: Multi-tenant protection
-CREATE POLICY "Owners manage own halls" ON public.halls FOR ALL USING (
-    auth.uid() = owner_id OR 
-    (SELECT role FROM public.profiles WHERE id = auth.uid()) = 'super_admin'
+-- Profiles: users manage themselves, while super admins can review owner accounts
+CREATE POLICY "Profiles are viewable by owner" ON public.profiles
+FOR SELECT USING (
+    auth.uid() = id OR (
+      (SELECT role FROM public.profiles WHERE id = auth.uid()) = 'super_admin'
+      AND role = 'owner'
+    )
 );
 
--- Bookings: Only owners of the specific hall or super admins
-CREATE POLICY "Owners see hall bookings" ON public.bookings FOR SELECT USING (
-    EXISTS (SELECT 1 FROM public.halls WHERE id = hall_id AND owner_id = auth.uid()) OR
+CREATE POLICY "Super admins manage owner activation" ON public.profiles
+FOR UPDATE USING (
     (SELECT role FROM public.profiles WHERE id = auth.uid()) = 'super_admin'
+    AND role = 'owner'
+)
+WITH CHECK (role = 'owner');
+
+-- Owner-operated data stays owner-only. Super admins no longer browse operational records.
+CREATE POLICY "Owners manage own halls" ON public.halls FOR ALL USING (
+    auth.uid() = owner_id
+) WITH CHECK (auth.uid() = owner_id);
+
+-- Bookings: only owners of the specific hall can review or update them
+CREATE POLICY "Owners see hall bookings" ON public.bookings FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.halls WHERE id = hall_id AND owner_id = auth.uid())
 );
 
 CREATE POLICY "Owners update hall bookings" ON public.bookings FOR UPDATE USING (
-    EXISTS (SELECT 1 FROM public.halls WHERE id = hall_id AND owner_id = auth.uid()) OR
-    (SELECT role FROM public.profiles WHERE id = auth.uid()) = 'super_admin'
+    EXISTS (SELECT 1 FROM public.halls WHERE id = hall_id AND owner_id = auth.uid())
 );
 
 -- Triggers for User Profiles
