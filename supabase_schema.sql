@@ -402,12 +402,7 @@ CREATE POLICY "Owners upload own decor images" ON storage.objects
 FOR INSERT TO authenticated
 WITH CHECK (
     bucket_id = 'decor'
-    AND EXISTS (
-        SELECT 1
-        FROM public.venues AS venue
-        WHERE venue.id::text = (storage.foldername(name))[1]
-          AND venue.owner_id = auth.uid()
-    )
+    AND auth.uid()::text = (storage.foldername(name))[1]
 );
 
 CREATE POLICY "Public reads decor images" ON storage.objects
@@ -417,31 +412,16 @@ CREATE POLICY "Owners update own decor images" ON storage.objects
 FOR UPDATE TO authenticated
 USING (
     bucket_id = 'decor'
-    AND EXISTS (
-        SELECT 1
-        FROM public.venues AS venue
-        WHERE venue.id::text = (storage.foldername(name))[1]
-          AND venue.owner_id = auth.uid()
-    )
+    AND auth.uid()::text = (storage.foldername(name))[1]
 )
 WITH CHECK (
     bucket_id = 'decor'
-    AND EXISTS (
-        SELECT 1
-        FROM public.venues AS venue
-        WHERE venue.id::text = (storage.foldername(name))[1]
-          AND venue.owner_id = auth.uid()
-    )
+    AND auth.uid()::text = (storage.foldername(name))[1]
 );
 
 CREATE POLICY "Owners delete own decor images" ON storage.objects
 FOR DELETE TO authenticated
 USING (
     bucket_id = 'decor'
-    AND EXISTS (
-        SELECT 1
-        FROM public.venues AS venue
-        WHERE venue.id::text = (storage.foldername(name))[1]
-          AND venue.owner_id = auth.uid()
-    )
+    AND auth.uid()::text = (storage.foldername(name))[1]
 );

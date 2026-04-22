@@ -29,12 +29,13 @@ function getDecorActionErrorMessage(
 
 async function uploadDecorImage(
   supabase: Awaited<ReturnType<typeof createClient>>,
+  ownerId: string,
   venueId: string,
   file: File
 ) {
   const fileExt = file.name.split(".").pop();
   const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
-  const filePath = `${venueId}/${fileName}`;
+  const filePath = `${ownerId}/${venueId}/${fileName}`;
 
   const { error: uploadError } = await supabase.storage
     .from("decor")
@@ -98,7 +99,7 @@ export async function createDecorPackageAction(formData: FormData) {
     let imageUrl = "";
 
     if (rawImage instanceof File && rawImage.size > 0) {
-      imageUrl = await uploadDecorImage(supabase, venueId, rawImage);
+      imageUrl = await uploadDecorImage(supabase, user.id, venueId, rawImage);
     }
 
     const { error } = await supabase.from("decor_packages").insert({
@@ -171,7 +172,12 @@ export async function updateDecorPackageAction(formData: FormData) {
     let imageUrl = existingPackage.image_url;
 
     if (rawImage instanceof File && rawImage.size > 0) {
-      imageUrl = await uploadDecorImage(supabase, existingPackage.venue_id, rawImage);
+      imageUrl = await uploadDecorImage(
+        supabase,
+        user.id,
+        existingPackage.venue_id,
+        rawImage
+      );
     }
 
     const { error } = await supabase
