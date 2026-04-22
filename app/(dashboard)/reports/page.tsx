@@ -1,10 +1,10 @@
 import { ReportsView } from "@/components/reports/reports-view";
 import { MaterialPageHeader, MaterialPageContainer } from "@/components/material";
-import { requireOwnerUser } from "@/lib/auth/session";
+import { requireSubscribedOwnerUser } from "@/lib/auth/session";
 import { getReports } from "@/lib/supabase/data";
 
 export default async function ReportsPage() {
-  const user = await requireOwnerUser();
+  const user = await requireSubscribedOwnerUser();
   const reports = await getReports(user);
 
   return (

@@ -120,6 +120,82 @@ CREATE TABLE IF NOT EXISTS public.audit_logs (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- 11. Subscription Plans Table
+CREATE TABLE IF NOT EXISTS public.subscription_plans (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    amount NUMERIC(15, 2) NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'PKR',
+    billing_interval_months INTEGER NOT NULL DEFAULT 1,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    easypaisa_instructions TEXT,
+    jazzcash_instructions TEXT,
+    bank_transfer_instructions TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 12. Subscription Payment Submissions Table
+CREATE TABLE IF NOT EXISTS public.subscription_payment_submissions (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    owner_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+    plan_id UUID NOT NULL REFERENCES public.subscription_plans(id),
+    amount NUMERIC(15, 2) NOT NULL,
+    payment_method TEXT NOT NULL CHECK (payment_method IN ('easypaisa', 'jazzcash', 'bank_transfer')),
+    transaction_id TEXT NOT NULL,
+    receipt_path TEXT NOT NULL,
+    note TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+    rejection_reason TEXT,
+    reviewed_by UUID REFERENCES public.profiles(id),
+    reviewed_at TIMESTAMPTZ,
+    effective_period_start TIMESTAMPTZ,
+    effective_period_end TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS subscription_payment_submissions_one_pending_per_owner_idx
+ON public.subscription_payment_submissions (owner_id)
+WHERE status = 'pending';
+
+-- Extend profiles for owner business settings and subscription access.
+ALTER TABLE public.profiles
+    ADD COLUMN IF NOT EXISTS business_name TEXT,
+    ADD COLUMN IF NOT EXISTS business_address TEXT,
+    ADD COLUMN IF NOT EXISTS city TEXT,
+    ADD COLUMN IF NOT EXISTS company_registration TEXT,
+    ADD COLUMN IF NOT EXISTS subscription_plan_id UUID REFERENCES public.subscription_plans(id),
+    ADD COLUMN IF NOT EXISTS subscription_status TEXT DEFAULT 'inactive',
+    ADD COLUMN IF NOT EXISTS subscription_started_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS subscription_expires_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS subscription_last_submission_id UUID REFERENCES public.subscription_payment_submissions(id);
+
+INSERT INTO public.subscription_plans (
+    code,
+    name,
+    amount,
+    currency,
+    billing_interval_months,
+    is_active,
+    easypaisa_instructions,
+    jazzcash_instructions,
+    bank_transfer_instructions
+)
+VALUES (
+    'standard',
+    'Standard',
+    15000,
+    'PKR',
+    1,
+    TRUE,
+    'Send the monthly subscription amount to the configured Easypaisa account and upload the receipt.',
+    'Send the monthly subscription amount to the configured JazzCash account and upload the receipt.',
+    'Transfer the monthly subscription amount to the configured bank account and upload the receipt.'
+)
+ON CONFLICT (code) DO NOTHING;
+
 -- Enable RLS
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.halls ENABLE ROW LEVEL SECURITY;
@@ -129,11 +205,18 @@ ALTER TABLE public.extra_services ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.hall_slots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.subscription_plans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.subscription_payment_submissions ENABLE ROW LEVEL SECURITY;
 
 -- Reset baseline policies before recreating them for the super-admin workspace split
 DROP POLICY IF EXISTS "Profiles are viewable by owner" ON public.profiles;
 DROP POLICY IF EXISTS "Super admins review owner profiles" ON public.profiles;
 DROP POLICY IF EXISTS "Super admins manage owner activation" ON public.profiles;
+DROP POLICY IF EXISTS "Subscription plans are visible to admins and owners" ON public.subscription_plans;
+DROP POLICY IF EXISTS "Super admins manage subscription plans" ON public.subscription_plans;
+DROP POLICY IF EXISTS "Subscription submissions are visible to owner and super admin" ON public.subscription_payment_submissions;
+DROP POLICY IF EXISTS "Owners create subscription submissions" ON public.subscription_payment_submissions;
+DROP POLICY IF EXISTS "Super admins review subscription submissions" ON public.subscription_payment_submissions;
 DROP POLICY IF EXISTS "Owners manage own halls" ON public.halls;
 DROP POLICY IF EXISTS "Owners see hall bookings" ON public.bookings;
 DROP POLICY IF EXISTS "Owners update hall bookings" ON public.bookings;
@@ -141,18 +224,47 @@ DROP POLICY IF EXISTS "Owners update hall bookings" ON public.bookings;
 -- Profiles: users manage themselves, while super admins can review owner accounts
 CREATE POLICY "Profiles are viewable by owner" ON public.profiles
 FOR SELECT USING (
-    auth.uid() = id OR (
-      (SELECT role FROM public.profiles WHERE id = auth.uid()) = 'super_admin'
-      AND role = 'owner'
-    )
+    auth.uid() = id OR (auth.jwt() -> 'user_metadata' ->> 'role') = 'super_admin'
 );
 
 CREATE POLICY "Super admins manage owner activation" ON public.profiles
 FOR UPDATE USING (
-    (SELECT role FROM public.profiles WHERE id = auth.uid()) = 'super_admin'
+    (auth.jwt() -> 'user_metadata' ->> 'role') = 'super_admin'
     AND role = 'owner'
 )
 WITH CHECK (role = 'owner');
+
+CREATE POLICY "Subscription plans are visible to admins and owners" ON public.subscription_plans
+FOR SELECT USING (
+    (auth.jwt() -> 'user_metadata' ->> 'role') IN ('super_admin', 'owner')
+);
+
+CREATE POLICY "Super admins manage subscription plans" ON public.subscription_plans
+FOR ALL USING (
+    (auth.jwt() -> 'user_metadata' ->> 'role') = 'super_admin'
+)
+WITH CHECK (
+    (auth.jwt() -> 'user_metadata' ->> 'role') = 'super_admin'
+);
+
+CREATE POLICY "Subscription submissions are visible to owner and super admin" ON public.subscription_payment_submissions
+FOR SELECT USING (
+    auth.uid() = owner_id OR
+    (auth.jwt() -> 'user_metadata' ->> 'role') = 'super_admin'
+);
+
+CREATE POLICY "Owners create subscription submissions" ON public.subscription_payment_submissions
+FOR INSERT WITH CHECK (
+    auth.uid() = owner_id
+);
+
+CREATE POLICY "Super admins review subscription submissions" ON public.subscription_payment_submissions
+FOR UPDATE USING (
+    (auth.jwt() -> 'user_metadata' ->> 'role') = 'super_admin'
+)
+WITH CHECK (
+    (auth.jwt() -> 'user_metadata' ->> 'role') = 'super_admin'
+);
 
 -- Owner-operated data stays owner-only. Super admins no longer browse operational records.
 CREATE POLICY "Owners manage own halls" ON public.halls FOR ALL USING (
@@ -186,3 +298,27 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 CREATE OR REPLACE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('subscription-receipts', 'subscription-receipts', FALSE)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Owners upload own subscription receipts" ON storage.objects;
+DROP POLICY IF EXISTS "Owners and super admins read subscription receipts" ON storage.objects;
+
+CREATE POLICY "Owners upload own subscription receipts" ON storage.objects
+FOR INSERT TO authenticated
+WITH CHECK (
+    bucket_id = 'subscription-receipts'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+);
+
+CREATE POLICY "Owners and super admins read subscription receipts" ON storage.objects
+FOR SELECT TO authenticated
+USING (
+    bucket_id = 'subscription-receipts'
+    AND (
+        auth.uid()::text = (storage.foldername(name))[1]
+        OR (auth.jwt() -> 'user_metadata' ->> 'role') = 'super_admin'
+    )
+);

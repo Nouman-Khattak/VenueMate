@@ -62,3 +62,23 @@ export const paymentVerificationSchema = z.object({
   action: z.enum(["verify", "reject"]),
   note: z.string().max(250).optional()
 });
+
+export const subscriptionPlanSchema = z.object({
+  amount: z.coerce.number().positive(),
+  isActive: z.coerce.boolean(),
+  easypaisaInstructions: z.string().trim().min(5),
+  jazzcashInstructions: z.string().trim().min(5),
+  bankTransferInstructions: z.string().trim().min(5)
+});
+
+export const subscriptionPaymentSubmissionSchema = z.object({
+  paymentMethod: z.enum(["easypaisa", "jazzcash", "bank_transfer"]),
+  transactionId: z.string().trim().min(3).max(120),
+  note: z.string().trim().max(250).optional()
+});
+
+export const subscriptionReviewSchema = z.object({
+  submissionId: z.string().uuid(),
+  action: z.enum(["approve", "reject"]),
+  rejectionReason: z.string().trim().max(250).optional()
+});

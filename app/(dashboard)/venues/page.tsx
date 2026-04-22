@@ -1,10 +1,10 @@
 import { VenueManagementView } from "@/components/venues/venue-management-view";
 import { MaterialPageHeader, MaterialPageContainer } from "@/components/material";
-import { requireOwnerUser } from "@/lib/auth/session";
+import { requireSubscribedOwnerUser } from "@/lib/auth/session";
 import { getVenues, getMenuPackages, getExtraServices } from "@/lib/supabase/data";
 
 export default async function VenuesPage() {
-  const user = await requireOwnerUser();
+  const user = await requireSubscribedOwnerUser();
   const [venues, menuPackages, extraServices] = await Promise.all([
     getVenues(user),
     getMenuPackages(user),

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireOwnerUser } from "@/lib/auth/session";
+import { requireSubscribedOwnerUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { menuItemSchema, menuPackageSchema } from "@/lib/schemas/admin";
 import type { MenuCategory, MenuItem, MenuPackage } from "@/types";
@@ -12,7 +12,7 @@ import type { MenuCategory, MenuItem, MenuPackage } from "@/types";
 
 export async function createMenuItemAction(formData: FormData) {
   try {
-    const user = await requireOwnerUser();
+    const user = await requireSubscribedOwnerUser();
     const supabase = await createClient();
 
     const venueId = formData.get("venueId") as string;
@@ -101,7 +101,7 @@ export async function createMenuItemAction(formData: FormData) {
 
 export async function updateMenuItemAction(formData: FormData) {
   try {
-    const user = await requireOwnerUser();
+    const user = await requireSubscribedOwnerUser();
     const supabase = await createClient();
 
     const id = formData.get("id") as string;
@@ -198,7 +198,7 @@ export async function updateMenuItemAction(formData: FormData) {
 
 export async function deleteMenuItemAction(formData: FormData) {
   try {
-    const user = await requireOwnerUser();
+    const user = await requireSubscribedOwnerUser();
     const supabase = await createClient();
 
     const id = formData.get("id") as string;
@@ -236,7 +236,7 @@ export async function deleteMenuItemAction(formData: FormData) {
 
 export async function upsertPackageAction(data: any) {
   try {
-    const user = await requireOwnerUser();
+    const user = await requireSubscribedOwnerUser();
     const supabase = await createClient();
 
     const parsed = menuPackageSchema.safeParse(data);
@@ -317,7 +317,7 @@ export async function upsertPackageAction(data: any) {
 
 export async function getHallMenuData(venueId: string) {
   try {
-    const user = await requireOwnerUser();
+    const user = await requireSubscribedOwnerUser();
     const supabase = await createClient();
 
     const { data: venue } = await supabase

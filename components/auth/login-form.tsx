@@ -62,15 +62,23 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       if (!user) throw new Error("Authentication failed");
 
       // Post-auth security check: verify the role matches the selected mode
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .single();
+      // First, try to get role from metadata (bypasses RLS recursion issues)
+      let userRole = user.user_metadata?.role;
 
-      if (profileError || !profile) {
-        await supabase.auth.signOut();
-        throw new Error("Unable to verify account permissions");
+      // If metadata is missing, fallback to profile fetch (but handle errors gracefully)
+      if (!userRole) {
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
+          .single();
+
+        if (profileError || !profile) {
+          console.error("Profile fetch error:", profileError);
+          await supabase.auth.signOut();
+          throw new Error("Unable to verify account permissions. Your profile may be missing or the database is out of sync.");
+        }
+        userRole = profile.role;
       }
 
       // role map for validation
@@ -79,7 +87,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
         owner: ADMIN_ROLES.OWNER,
       };
 
-      if (profile.role !== roleMap[mode]) {
+      if (userRole !== roleMap[mode]) {
         await supabase.auth.signOut();
         const roleLabel = mode === ROLE_MODES.ADMIN ? "Super Admin" : "Hall Owner";
         throw new Error(`Access denied. This account does not have ${roleLabel} permissions.`);

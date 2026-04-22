@@ -20,6 +20,10 @@ export const demoAdminUser: AdminUser = {
   fullName: "VenueMate Admin",
   role: ADMIN_ROLES.SUPER_ADMIN,
   isActive: true,
+  subscriptionStatus: "active",
+  subscriptionExpiresAt: null,
+  subscriptionPlanId: null,
+  hasOperationalAccess: true,
   createdAt: "2026-04-01T10:00:00.000Z"
 };
 

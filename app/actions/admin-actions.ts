@@ -1,9 +1,8 @@
 "use server";
 
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
 import { requireAdminUser } from "@/lib/auth/session";
 import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
 import { ADMIN_ROLES } from "@/types";
 
 export async function provisionOwnerAction(formData: FormData) {
@@ -26,25 +25,7 @@ export async function provisionOwnerAction(formData: FormData) {
       return { error: "Password must be at least 8 characters." };
     }
 
-    const cookieStore = await cookies();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet) {
-            try {
-              cookiesToSet.forEach(({ name, value, options }) =>
-                cookieStore.set(name, value, options)
-              );
-            } catch {}
-          },
-        },
-      }
-    );
+    const supabase = await createClient();
 
     const { data, error } = await supabase.rpc("create_owner_account", {
       owner_email: email,
@@ -90,34 +71,17 @@ export async function setOwnerAccountStatusAction(payload: {
       return { error: "Owner account id is required." };
     }
 
-    const cookieStore = await cookies();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet) {
-            try {
-              cookiesToSet.forEach(({ name, value, options }) =>
-                cookieStore.set(name, value, options)
-              );
-            } catch {}
-          },
-        },
-      }
-    );
+    const supabase = await createClient();
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("id, role, is_active")
       .eq("id", payload.ownerId)
-      .single();
+      .maybeSingle();
 
     if (profileError || !profile) {
-      return { error: "Owner account not found." };
+      console.error("Profile Fetch Error in Action:", profileError);
+      return { error: profileError?.message || "Owner account not found." };
     }
 
     if (profile.role !== ADMIN_ROLES.OWNER) {

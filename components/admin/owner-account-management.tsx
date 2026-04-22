@@ -71,6 +71,7 @@ export function OwnerAccountManagement({
 
                   <div className="flex flex-wrap gap-3">
                     <StatusBadge value={account.isActive ? "active" : "inactive"} />
+                    <StatusBadge value={account.subscriptionStatus} />
                     <span className="rounded-full border border-sky-500/20 bg-sky-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-sky-600 dark:text-sky-300">
                       {account.onboardingState.replace("_", " ")}
                     </span>
@@ -92,6 +93,16 @@ export function OwnerAccountManagement({
                   <div className="rounded-[1.4rem] border border-border/60 bg-card/80 p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-muted-foreground/70">Setup</p>
                     <p className="mt-2 text-sm font-semibold text-foreground">{getOnboardingCopy(account)}</p>
+                  </div>
+                  <div className="rounded-[1.4rem] border border-border/60 bg-card/80 p-4 sm:col-span-3 xl:col-span-1">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-muted-foreground/70">Subscription</p>
+                    <p className="mt-2 text-sm font-semibold text-foreground">
+                      {account.subscriptionExpiresAt
+                        ? `${account.subscriptionStatus === "expired" ? "Expired" : "Active"} until ${formatDate(account.subscriptionExpiresAt)}`
+                        : account.subscriptionStatus === "pending"
+                          ? "Pending payment review"
+                          : "Awaiting activation"}
+                    </p>
                   </div>
                 </div>
               </div>
