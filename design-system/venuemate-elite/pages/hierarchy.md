@@ -1,6 +1,6 @@
 # Hierarchy Page Overrides
 
-> **PROJECT:** VenueMate Elite
+> **PROJECT:** Plan Karo Elite
 > **Generated:** 2026-04-08 10:53:34
 > **Page Type:** Dashboard / Data View
 

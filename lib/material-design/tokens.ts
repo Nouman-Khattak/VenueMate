@@ -1,6 +1,6 @@
 /**
  * Material Design 3 Color System
- * VenueMate Admin Panel - Material Design Theme
+ * Plan Karo Admin Panel - Material Design Theme
  * 
  * This file defines the Material Design tokens that follow Google's Material Design 3
  * guidelines while maintaining compatibility with the existing Tailwind setup.

@@ -44,7 +44,7 @@ components/
 ├── reports/
 │   └── reports-view.tsx                  # Daily/monthly analytics
 ├── shared/
-│   ├── logo.tsx                          # VenueMate branding
+│   ├── logo.tsx                          # Plan Karo branding
 │   ├── page-header.tsx                   # Eyebrow + title + description
 │   ├── stat-card.tsx                     # KPI card with icon
 │   ├── status-badge.tsx                  # Status indicator pill
@@ -644,7 +644,7 @@ const isActive = pathname === item.href;
 ### Design System Documentation
 **Location:** `/design-system/venuemate-elite/MASTER.md`
 
-**Project:** VenueMate Elite (Micro SaaS)
+**Project:** Plan Karo Elite (Micro SaaS)
 
 ### Color Palette (Design System)
 | Role | Hex | Usage |

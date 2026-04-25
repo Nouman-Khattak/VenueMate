@@ -1,4 +1,4 @@
-# VenueMate Admin Web App
+# Plan Karo Admin Web App
 
 Admin dashboard for wedding hall owners and super admins. The app uses Next.js App Router for the web UI and Supabase for authentication, PostgreSQL database, storage, and real-time updates.
 

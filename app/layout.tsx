@@ -15,8 +15,8 @@ const bodoni = Bodoni_Moda({
 });
 
 export const metadata: Metadata = {
-  title: "VenueMate Admin",
-  description: "Wedding hall booking and event management admin panel for Pakistan."
+  title: "Plan Karo Admin",
+  description: "Plan Karo wedding hall booking and event management admin panel for Pakistan."
 };
 
 export default function RootLayout({

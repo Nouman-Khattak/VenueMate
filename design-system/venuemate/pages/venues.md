@@ -1,6 +1,6 @@
 # Venues Page Overrides
 
-> **PROJECT:** VenueMate
+> **PROJECT:** Plan Karo
 > **Generated:** 2026-04-08 11:48:32
 > **Page Type:** Dashboard / Data View
 

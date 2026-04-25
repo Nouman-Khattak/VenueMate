@@ -1,4 +1,4 @@
-# VenueMate Admin - Material Design Quick Start Checklist
+# Plan Karo Admin - Material Design Quick Start Checklist
 
 ## ✅ Completed Setup
 

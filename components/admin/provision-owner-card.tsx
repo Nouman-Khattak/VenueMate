@@ -27,7 +27,7 @@ export function ProvisionOwnerCard() {
 
   const handleCopyCredentials = async () => {
     if (!successData) return;
-    const textToCopy = `Welcome to VenueMate! 🏢\n\nYour management account has been created.\n*Login URL:* https://venuemate.pk/login\n*Email:* ${successData.email}\n*Password:* ${generatedPassword}\n\nPlease change your password upon your first login.`;
+    const textToCopy = `Welcome to Plan Karo!\n\nYour management account has been created.\n*Login URL:* /login\n*Email:* ${successData.email}\n*Password:* ${generatedPassword}\n\nPlease change your password upon your first login.`;
     await navigator.clipboard.writeText(textToCopy);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

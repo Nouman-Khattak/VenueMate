@@ -1,6 +1,6 @@
-# VenueMate Admin: Strategic Roadmap
+# Plan Karo Admin: Strategic Roadmap
 
-This document outlines the feature delivery plan for the **VenueMate Admin Panel**, specifically designed for Hall Owners and Super Admins. It follows a multi-phase approach to move from a core foundation to a production-ready management suite.
+This document outlines the feature delivery plan for the **Plan Karo Admin Panel**, specifically designed for Hall Owners and Super Admins. It follows a multi-phase approach to move from a core foundation to a production-ready management suite.
 
 ---
 

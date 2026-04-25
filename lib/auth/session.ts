@@ -56,7 +56,7 @@ function buildMetadataFallbackUser(user: {
   return {
     id: user.id,
     email: user.email ?? "",
-    fullName: user.user_metadata?.full_name || user.email || "VenueMate User",
+    fullName: user.user_metadata?.full_name || user.email || "Plan Karo User",
     role: metaRole,
     phoneNumber: user.user_metadata?.phone_number || user.user_metadata?.phone,
     isActive: true,

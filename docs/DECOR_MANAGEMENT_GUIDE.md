@@ -1,6 +1,6 @@
 # Decor Management Guide
 
-This guide explains how a hall owner or product owner should create decor packages in the VenueMate admin panel. The goal is to make the customer booking flow clear: customers choose a decor package, optionally select upgrades, answer customization questions, and see the final decor price before submitting a booking.
+This guide explains how a hall owner or product owner should create decor packages in the Plan Karo admin panel. The goal is to make the customer booking flow clear: customers choose a decor package, optionally select upgrades, answer customization questions, and see the final decor price before submitting a booking.
 
 ## Quick Overview
 
