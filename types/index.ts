@@ -1,4 +1,13 @@
-export type AdminRole = "owner" | "super_admin";
+export const ADMIN_ROLES = {
+  OWNER: "owner",
+  SUPER_ADMIN: "super_admin"
+} as const;
+
+export type AdminRole = (typeof ADMIN_ROLES)[keyof typeof ADMIN_ROLES];
+export type OwnerAccountOnboardingState = "account_ready" | "venue_pending" | "portfolio_ready";
+export type SubscriptionStatus = "inactive" | "pending" | "active" | "expired";
+export type SubscriptionSubmissionStatus = "pending" | "approved" | "rejected";
+export type SubscriptionPaymentMethod = "easypaisa" | "jazzcash" | "bank_transfer";
 export type BookingStatus =
   | "pending"
   | "approved"
@@ -41,7 +50,58 @@ export interface AdminUser {
   city?: string;
   companyRegistration?: string;
   isActive: boolean;
+  subscriptionStatus: SubscriptionStatus;
+  subscriptionExpiresAt?: string | null;
+  subscriptionPlanId?: string | null;
+  hasOperationalAccess: boolean;
   createdAt: string;
+}
+
+export interface SubscriptionPlan {
+  id: string;
+  code: string;
+  name: string;
+  amount: number;
+  currency: string;
+  billingIntervalMonths: number;
+  isActive: boolean;
+  easypaisaInstructions?: string | null;
+  jazzcashInstructions?: string | null;
+  bankTransferInstructions?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SubscriptionPaymentSubmission {
+  id: string;
+  ownerId: string;
+  ownerName?: string;
+  ownerEmail?: string;
+  planId: string;
+  planName?: string;
+  amount: number;
+  paymentMethod: SubscriptionPaymentMethod;
+  transactionId: string;
+  receiptPath: string;
+  receiptUrl?: string | null;
+  note?: string | null;
+  status: SubscriptionSubmissionStatus;
+  rejectionReason?: string | null;
+  reviewedBy?: string | null;
+  reviewedByName?: string | null;
+  reviewedAt?: string | null;
+  effectivePeriodStart?: string | null;
+  effectivePeriodEnd?: string | null;
+  createdAt: string;
+}
+
+export interface OwnerSubscriptionSummary {
+  status: SubscriptionStatus;
+  expiresAt?: string | null;
+  plan?: SubscriptionPlan | null;
+  hasPendingSubmission: boolean;
+  latestSubmission?: SubscriptionPaymentSubmission | null;
+  submissions: SubscriptionPaymentSubmission[];
 }
 
 export interface Venue {
@@ -101,6 +161,114 @@ export interface MenuPackage {
   slots?: PackageSlot[];
 }
 
+export interface DecorPackage {
+  id: string;
+  venueId: string;
+  name: string;
+  description?: string;
+  price: number;
+  imageUrl?: string;
+  themeType?: string;
+  suitableEventType?: string;
+  basePrice: number;
+  coverImageUrl?: string;
+  shortDescription?: string;
+  status: "active" | "inactive";
+  galleryImages: string[];
+  items: DecorPackageItem[];
+  addons: DecorPackageAddon[];
+  customizationOptions: DecorCustomizationOption[];
+  createdAt: string;
+}
+
+export interface DecorItem {
+  id: string;
+  venueId: string;
+  name: string;
+  category: string;
+  description?: string;
+  imageUrl?: string;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export interface DecorPackageItem {
+  id: string;
+  packageId: string;
+  itemId: string;
+  displayOrder: number;
+  includedNote?: string;
+  item: DecorItem;
+}
+
+export interface DecorAddon {
+  id: string;
+  venueId: string;
+  name: string;
+  category: string;
+  description?: string;
+  extraPrice: number;
+  imageUrl?: string;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export interface DecorPackageAddon {
+  id: string;
+  packageId: string;
+  addonId: string;
+  displayOrder: number;
+  addon: DecorAddon;
+}
+
+export type DecorCustomizationOptionType = "select" | "radio" | "text";
+
+export interface DecorCustomizationValue {
+  id: string;
+  optionId: string;
+  valueLabel: string;
+  priceDelta: number;
+  displayOrder: number;
+  isActive: boolean;
+}
+
+export interface DecorCustomizationOption {
+  id: string;
+  packageId: string;
+  optionName: string;
+  optionType: DecorCustomizationOptionType;
+  isRequired: boolean;
+  displayOrder: number;
+  values: DecorCustomizationValue[];
+}
+
+export interface BookingDecorAddon {
+  id: string;
+  addonName: string;
+  category?: string;
+  price: number;
+}
+
+export interface BookingDecorCustomization {
+  id: string;
+  optionName: string;
+  selectedValue: string;
+  priceDelta: number;
+}
+
+export interface BookingDecorSelection {
+  id: string;
+  bookingId: string;
+  decorPackageId?: string;
+  packageName: string;
+  basePrice: number;
+  addonsTotal: number;
+  customizationTotal: number;
+  finalDecorTotal: number;
+  addons: BookingDecorAddon[];
+  customizations: BookingDecorCustomization[];
+}
+
 export interface ExtraService {
   id: string;
   venueId: string;
@@ -128,6 +296,9 @@ export interface Booking {
   guestCount: number;
   menuPackageId: string;
   menuPackage?: MenuPackage;
+  decorPackageId?: string;
+  decorPackage?: DecorPackage;
+  decorSelection?: BookingDecorSelection;
   items?: BookingMenuSelection[];
   extraServiceIds: string[];
   totalPrice: number;
@@ -195,4 +366,29 @@ export interface DashboardMetrics {
   occupancyRate: number;
   totalVenues: number;
   totalHalls: number;
+}
+
+export interface OwnerAccountSummary {
+  id: string;
+  fullName: string;
+  email: string;
+  role: AdminRole;
+  isActive: boolean;
+  subscriptionStatus: SubscriptionStatus;
+  subscriptionExpiresAt?: string | null;
+  createdAt: string;
+  venueCount: number;
+  hallCount: number;
+  onboardingState: OwnerAccountOnboardingState;
+}
+
+export interface SuperAdminOverview {
+  totalOwners: number;
+  activeOwners: number;
+  inactiveOwners: number;
+  pendingSetupOwners: number;
+  portfolioReadyOwners: number;
+  totalVenues: number;
+  totalHalls: number;
+  recentOwners: OwnerAccountSummary[];
 }

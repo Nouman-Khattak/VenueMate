@@ -41,11 +41,16 @@ export async function updateSession(request: NextRequest) {
   const isAuthPage = request.nextUrl.pathname.startsWith("/login");
   const isDashboardPage =
     request.nextUrl.pathname.startsWith("/dashboard") ||
+    request.nextUrl.pathname.startsWith("/subscription") ||
+    request.nextUrl.pathname.startsWith("/venues") ||
     request.nextUrl.pathname.startsWith("/halls") ||
     request.nextUrl.pathname.startsWith("/bookings") ||
+    request.nextUrl.pathname.startsWith("/invoices") ||
     request.nextUrl.pathname.startsWith("/calendar") ||
     request.nextUrl.pathname.startsWith("/reports") ||
     request.nextUrl.pathname.startsWith("/notifications") ||
+    request.nextUrl.pathname.startsWith("/menu") ||
+    request.nextUrl.pathname.startsWith("/decor") ||
     request.nextUrl.pathname.startsWith("/settings") ||
     request.nextUrl.pathname.startsWith("/admin");
 
@@ -53,13 +58,6 @@ export async function updateSession(request: NextRequest) {
     // no user, potentially respond by redirecting the user to the login page
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    return NextResponse.redirect(url);
-  }
-
-  if (user && isAuthPage) {
-    // user is logged in, potentially respond by redirecting the user to the dashboard
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
     return NextResponse.redirect(url);
   }
 

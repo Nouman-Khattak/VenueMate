@@ -1,5 +1,5 @@
 import { getInvoiceById } from "@/lib/supabase/data";
-import { requireAdminUser } from "@/lib/auth/session";
+import { requireSubscribedOwnerUser } from "@/lib/auth/session";
 import { InvoiceTemplate } from "@/components/dashboard/invoice-template";
 import { MaterialPageContainer, MaterialButton } from "@/components/material";
 import { notFound } from "next/navigation";
@@ -15,7 +15,7 @@ interface InvoiceDetailPageProps {
 
 export default async function InvoiceDetailPage({ params }: InvoiceDetailPageProps) {
   const { id } = await params;
-  const user = await requireAdminUser();
+  const user = await requireSubscribedOwnerUser();
   const invoice = await getInvoiceById(id, user);
 
   if (!invoice) {

@@ -40,6 +40,11 @@ const toneMap: Record<string, { bg: string; text: string; dot: string }> = {
     text: "text-slate-600 dark:text-slate-400",
     dot: "bg-slate-500",
   },
+  expired: {
+    bg: "bg-rose-500/10",
+    text: "text-rose-600 dark:text-rose-400",
+    dot: "bg-rose-500",
+  },
 };
 
 export function StatusBadge({ value }: StatusBadgeProps) {

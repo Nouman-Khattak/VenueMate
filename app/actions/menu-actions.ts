@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdminUser } from "@/lib/auth/session";
+import { requireSubscribedOwnerUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { menuItemSchema, menuPackageSchema } from "@/lib/schemas/admin";
 import type { MenuCategory, MenuItem, MenuPackage } from "@/types";
@@ -12,7 +12,7 @@ import type { MenuCategory, MenuItem, MenuPackage } from "@/types";
 
 export async function createMenuItemAction(formData: FormData) {
   try {
-    const user = await requireAdminUser();
+    const user = await requireSubscribedOwnerUser();
     const supabase = await createClient();
 
     const venueId = formData.get("venueId") as string;
@@ -40,7 +40,7 @@ export async function createMenuItemAction(formData: FormData) {
       .eq("owner_id", user.id)
       .single();
 
-    if (!venue && user.role !== "super_admin") {
+    if (!venue) {
       return { error: "Unauthorized" };
     }
 
@@ -101,7 +101,7 @@ export async function createMenuItemAction(formData: FormData) {
 
 export async function updateMenuItemAction(formData: FormData) {
   try {
-    const user = await requireAdminUser();
+    const user = await requireSubscribedOwnerUser();
     const supabase = await createClient();
 
     const id = formData.get("id") as string;
@@ -134,7 +134,7 @@ export async function updateMenuItemAction(formData: FormData) {
     // @ts-ignore - Supabase type-gen can be tricky with inner joins
     const itemOwnerId = Array.isArray(item.venues) ? item.venues[0]?.owner_id : item.venues?.owner_id;
     
-    if (itemOwnerId !== user.id && user.role !== "super_admin") {
+    if (itemOwnerId !== user.id) {
       return { error: "Unauthorized" };
     }
 
@@ -198,7 +198,7 @@ export async function updateMenuItemAction(formData: FormData) {
 
 export async function deleteMenuItemAction(formData: FormData) {
   try {
-    const user = await requireAdminUser();
+    const user = await requireSubscribedOwnerUser();
     const supabase = await createClient();
 
     const id = formData.get("id") as string;
@@ -215,7 +215,7 @@ export async function deleteMenuItemAction(formData: FormData) {
     // @ts-ignore
     const itemOwnerId = Array.isArray(item.venues) ? item.venues[0]?.owner_id : item.venues?.owner_id;
 
-    if (itemOwnerId !== user.id && user.role !== "super_admin") {
+    if (itemOwnerId !== user.id) {
       return { error: "Unauthorized" };
     }
 
@@ -236,7 +236,7 @@ export async function deleteMenuItemAction(formData: FormData) {
 
 export async function upsertPackageAction(data: any) {
   try {
-    const user = await requireAdminUser();
+    const user = await requireSubscribedOwnerUser();
     const supabase = await createClient();
 
     const parsed = menuPackageSchema.safeParse(data);
@@ -255,7 +255,7 @@ export async function upsertPackageAction(data: any) {
       .eq("owner_id", user.id)
       .single();
 
-    if (!venue && user.role !== "super_admin") {
+    if (!venue) {
       return { error: "Unauthorized" };
     }
 
@@ -317,7 +317,19 @@ export async function upsertPackageAction(data: any) {
 
 export async function getHallMenuData(venueId: string) {
   try {
+    const user = await requireSubscribedOwnerUser();
     const supabase = await createClient();
+
+    const { data: venue } = await supabase
+      .from("venues")
+      .select("id")
+      .eq("id", venueId)
+      .eq("owner_id", user.id)
+      .single();
+
+    if (!venue) {
+      return { categories: [], items: [], packages: [] };
+    }
 
     // 1. Get Categories (Public)
     const { data: categories } = await supabase

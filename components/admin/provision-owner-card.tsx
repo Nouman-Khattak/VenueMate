@@ -55,7 +55,7 @@ export function ProvisionOwnerCard() {
     <motion.div 
       layout
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-[32px] border border-border/80 bg-surface shadow-soft overflow-hidden"
+      className="overflow-hidden rounded-[2.25rem] border border-sky-500/15 bg-[linear-gradient(180deg,rgba(248,250,252,0.96),rgba(241,245,249,0.88))] shadow-[0_24px_60px_rgba(15,23,42,0.12)] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.92),rgba(15,23,42,0.82))]"
     >
       <AnimatePresence mode="wait">
         {!isOpen ? (
@@ -68,12 +68,15 @@ export function ProvisionOwnerCard() {
           >
             <button
               onClick={() => setIsOpen(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-[24px] border border-dashed border-border/80 bg-background/50 py-8 text-ink/60 transition-all hover:bg-background/80 hover:text-ink hover:border-ink/20"
+              className="flex w-full items-center justify-center gap-3 rounded-[1.75rem] border border-dashed border-sky-500/20 bg-sky-500/5 py-8 text-foreground/75 transition-all hover:border-sky-500/35 hover:bg-sky-500/10 hover:text-foreground"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-ink/5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300">
                 <Plus className="h-5 w-5" />
               </div>
-              <span className="font-semibold tracking-tight">Provision New Hall Owner</span>
+              <div className="text-left">
+                <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-sky-600 dark:text-sky-300">Owner provisioning</p>
+                <span className="font-semibold tracking-tight">Provision New Hall Owner</span>
+              </div>
             </button>
           </motion.div>
         ) : (
@@ -85,11 +88,11 @@ export function ProvisionOwnerCard() {
           >
             <div className="p-6">
               <div className="mb-6 flex items-start justify-between">
-                <div className="flex items-center gap-3 border-l-2 border-ink pl-3">
-                  <UserPlus className="h-5 w-5 text-ink" />
+                <div className="flex items-center gap-3 border-l-2 border-sky-500 pl-3">
+                  <UserPlus className="h-5 w-5 text-sky-600 dark:text-sky-300" />
                   <div>
-                    <h3 className="text-xl font-bold tracking-tight text-ink">Provision Gateway</h3>
-                    <p className="text-sm font-medium text-ink/60">Generate secure credentials for a new tenant.</p>
+                    <h3 className="text-xl font-bold tracking-tight text-foreground">Provision Gateway</h3>
+                    <p className="text-sm font-medium text-muted-foreground">Create a new owner login without opening venue operations.</p>
                   </div>
                 </div>
                 <button
@@ -99,7 +102,7 @@ export function ProvisionOwnerCard() {
                     setError(null);
                     setGeneratedPassword("");
                   }}
-                  className="rounded-full p-2 text-ink/50 hover:bg-ink/5 hover:text-ink transition-colors"
+                  className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-sky-500/10 hover:text-foreground"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -112,22 +115,22 @@ export function ProvisionOwnerCard() {
                   className="rounded-[24px] border border-emerald-500/20 bg-emerald-500/5 p-6"
                 >
                   <h4 className="mb-2 text-lg font-bold text-emerald-600 dark:text-emerald-400">Account Provisioned</h4>
-                  <p className="mb-6 text-sm text-ink/70">
-                    The owner account for <span className="font-semibold text-ink">{successData.full_name}</span> is ready. 
-                    Copy the credentials below and share them securely via WhatsApp.
+                  <p className="mb-6 text-sm text-muted-foreground">
+                    The owner account for <span className="font-semibold text-foreground">{successData.full_name}</span> is ready.
+                    Copy the credentials below and send them through a secure channel.
                   </p>
 
                   <div className="relative mb-6 rounded-2xl bg-background p-4 font-mono text-sm border border-border">
-                    <div className="mb-1 text-ink/50 text-xs font-sans font-bold uppercase tracking-wider">Email</div>
-                    <div className="mb-4 text-ink">{successData.email}</div>
+                    <div className="mb-1 text-xs font-sans font-bold uppercase tracking-wider text-muted-foreground">Email</div>
+                    <div className="mb-4 text-foreground">{successData.email}</div>
                     
-                    <div className="mb-1 text-ink/50 text-xs font-sans font-bold uppercase tracking-wider">Password</div>
-                    <div className="text-ink">{generatedPassword}</div>
+                    <div className="mb-1 text-xs font-sans font-bold uppercase tracking-wider text-muted-foreground">Password</div>
+                    <div className="text-foreground">{generatedPassword}</div>
                   </div>
 
                   <button
                     onClick={handleCopyCredentials}
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-bold text-surface shadow-md hover:bg-ink/90 active:scale-[0.98] transition-all"
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-sky-600 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-sky-500 active:scale-[0.98]"
                   >
                     <Copy className="h-4 w-4" />
                     {copied ? "Copied to Clipboard!" : "Copy WhatsApp Template"}
@@ -148,7 +151,7 @@ export function ProvisionOwnerCard() {
 
                   <div className="space-y-4">
                     <div className="space-y-1.5">
-                      <label htmlFor="fullName" className="text-xs font-bold uppercase tracking-wider text-ink/70 ml-1">
+                      <label htmlFor="fullName" className="ml-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         Owner Name / Business Contact
                       </label>
                       <input
@@ -156,12 +159,12 @@ export function ProvisionOwnerCard() {
                         name="fullName"
                         required
                         placeholder="e.g. Faisal Sheikh"
-                        className="w-full rounded-2xl border-none bg-ink/5 px-5 py-4 text-sm font-medium text-ink placeholder:text-ink/30 focus:bg-ink/[0.08] focus:outline-none focus:ring-2 focus:ring-ink/20 transition-all"
+                        className="w-full rounded-2xl border-none bg-slate-950/5 px-5 py-4 text-sm font-medium text-foreground placeholder:text-muted-foreground/50 transition-all focus:bg-slate-950/[0.08] focus:outline-none focus:ring-2 focus:ring-sky-500/25 dark:bg-white/5 dark:focus:bg-white/[0.08]"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-ink/70 ml-1">
+                      <label htmlFor="email" className="ml-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         Email Address
                       </label>
                       <input
@@ -170,19 +173,19 @@ export function ProvisionOwnerCard() {
                         type="email"
                         required
                         placeholder="owner@marquee.pk"
-                        className="w-full rounded-2xl border-none bg-ink/5 px-5 py-4 text-sm font-medium text-ink placeholder:text-ink/30 focus:bg-ink/[0.08] focus:outline-none focus:ring-2 focus:ring-ink/20 transition-all"
+                        className="w-full rounded-2xl border-none bg-slate-950/5 px-5 py-4 text-sm font-medium text-foreground placeholder:text-muted-foreground/50 transition-all focus:bg-slate-950/[0.08] focus:outline-none focus:ring-2 focus:ring-sky-500/25 dark:bg-white/5 dark:focus:bg-white/[0.08]"
                       />
                     </div>
 
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between ml-1">
-                        <label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-ink/70">
+                        <label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                           Initial Password
                         </label>
                         <button 
                           type="button" 
                           onClick={generateStrongPassword}
-                          className="text-xs font-bold text-primary hover:text-primary/80 transition-colors"
+                          className="text-xs font-bold text-sky-600 transition-colors hover:text-sky-500 dark:text-sky-300"
                         >
                           Generate Random
                         </button>
@@ -196,12 +199,12 @@ export function ProvisionOwnerCard() {
                           onChange={(e) => setGeneratedPassword(e.target.value)}
                           required
                           placeholder="••••••••••••"
-                          className="w-full rounded-2xl border-none bg-ink/5 px-5 py-4 pr-12 text-sm font-medium text-ink placeholder:text-ink/30 focus:bg-ink/[0.08] focus:outline-none focus:ring-2 focus:ring-ink/20 transition-all"
+                          className="w-full rounded-2xl border-none bg-slate-950/5 px-5 py-4 pr-12 text-sm font-medium text-foreground placeholder:text-muted-foreground/50 transition-all focus:bg-slate-950/[0.08] focus:outline-none focus:ring-2 focus:ring-sky-500/25 dark:bg-white/5 dark:focus:bg-white/[0.08]"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-ink/40 hover:text-ink/60"
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                         >
                           {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </button>
@@ -212,7 +215,7 @@ export function ProvisionOwnerCard() {
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-ink px-6 py-4 text-sm font-bold text-surface shadow-md transition-all hover:bg-ink/90 active:scale-[0.98] disabled:opacity-50"
+                    className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-sky-600 px-6 py-4 text-sm font-bold text-white shadow-md transition-all hover:bg-sky-500 active:scale-[0.98] disabled:opacity-50"
                   >
                     {isPending ? (
                       <Loader2 className="h-5 w-5 animate-spin" />

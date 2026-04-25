@@ -8,6 +8,11 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "db:link": "npx supabase link --project-ref ektztagtxzognquawodp",
+    "db:migrate": "npx supabase db push --linked",
+    "db:migrate:dry-run": "npx supabase db push --linked --dry-run",
+    "migrate": "npm run db:migrate",
+    "seed:decor:shn": "node scripts/seed-shn-decor.mjs",
     "functions:build": "npm --prefix functions run build"
   },
   "dependencies": {

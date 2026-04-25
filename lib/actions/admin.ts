@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { requireAdminUser } from "@/lib/auth/session";
+import { requireOwnerUser, requireSubscribedOwnerUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import {
   bookingReviewSchema,
@@ -23,7 +23,7 @@ function stringToList(value: string) {
 
 export async function createVenueAction(prevState: any, formData: FormData) {
   try {
-    const user = await requireAdminUser();
+    const user = await requireSubscribedOwnerUser();
   const rawCoverImage = formData.get("coverImage");
   
   const parsed = venueSchema.safeParse({
@@ -100,7 +100,7 @@ export async function createVenueAction(prevState: any, formData: FormData) {
 
 export async function updateVenueAction(prevState: any, formData: FormData) {
   try {
-    const user = await requireAdminUser();
+    const user = await requireSubscribedOwnerUser();
     const venueId = formData.get("venueId") as string;
     if (!venueId) return { error: "Venue ID is required" };
 
@@ -131,7 +131,7 @@ export async function updateVenueAction(prevState: any, formData: FormData) {
       .single();
 
     if (!existingVenue) return { error: "Venue not found" };
-    if (existingVenue.owner_id !== user.id && user.role !== "super_admin") return { error: "Unauthorized" };
+    if (existingVenue.owner_id !== user.id) return { error: "Unauthorized" };
 
     let coverImageUrl = existingVenue.cover_image;
 
@@ -183,7 +183,7 @@ export async function updateVenueAction(prevState: any, formData: FormData) {
 
 export async function createHallAction(formData: FormData) {
   try {
-    const user = await requireAdminUser();
+    const user = await requireSubscribedOwnerUser();
     const parsed = hallSchema.safeParse({
       venueId: formData.get("venueId"),
       name: formData.get("name"),
@@ -200,16 +200,13 @@ export async function createHallAction(formData: FormData) {
 
     const supabase = await createClient();
 
-    // Security check: Verify user owns the venue
-    if (user.role === "owner") {
-      const { data: venue } = await supabase
-        .from("venues")
-        .select("id")
-        .eq("id", parsed.data.venueId)
-        .eq("owner_id", user.id)
-        .single();
-      if (!venue) throw new Error("Unauthorized: You don't own this venue");
-    }
+    const { data: venue } = await supabase
+      .from("venues")
+      .select("id")
+      .eq("id", parsed.data.venueId)
+      .eq("owner_id", user.id)
+      .single();
+    if (!venue) throw new Error("Unauthorized: You don't own this venue");
 
     const { error } = await supabase.from("halls").insert({
       venue_id: parsed.data.venueId,
@@ -233,7 +230,7 @@ export async function createHallAction(formData: FormData) {
 
 export async function updateHallAction(formData: FormData) {
   try {
-    const user = await requireAdminUser();
+    const user = await requireSubscribedOwnerUser();
     const hallId = formData.get("hallId") as string;
     if (!hallId) throw new Error("Hall ID is required");
 
@@ -263,7 +260,7 @@ export async function updateHallAction(formData: FormData) {
     if (fetchError || !existingHall) throw new Error("Hall not found");
 
     // Multi-tenant check
-    if (user.role === "owner" && existingHall.venues.owner_id !== user.id) {
+    if (existingHall.venues.owner_id !== user.id) {
       throw new Error("Unauthorized: You don't own this hall");
     }
 
@@ -292,6 +289,7 @@ export async function updateHallAction(formData: FormData) {
 }
 
 export async function createMenuPackageAction(formData: FormData) {
+  const user = await requireSubscribedOwnerUser();
   const parsed = menuPackageSchema.safeParse({
     venueId: formData.get("venueId"),
     name: formData.get("name"),
@@ -304,6 +302,17 @@ export async function createMenuPackageAction(formData: FormData) {
   }
 
   const supabase = await createClient();
+  const { data: venue } = await supabase
+    .from("venues")
+    .select("id")
+    .eq("id", parsed.data.venueId)
+    .eq("owner_id", user.id)
+    .single();
+
+  if (!venue) {
+    return { error: "Unauthorized" };
+  }
+
   const { error } = await supabase.from("menu_packages").insert({
     venue_id: parsed.data.venueId,
     name: parsed.data.name,
@@ -317,6 +326,7 @@ export async function createMenuPackageAction(formData: FormData) {
 }
 
 export async function createExtraServiceAction(formData: FormData) {
+  const user = await requireSubscribedOwnerUser();
   const parsed = extraServiceSchema.safeParse({
     venueId: formData.get("venueId"),
     name: formData.get("name"),
@@ -330,6 +340,17 @@ export async function createExtraServiceAction(formData: FormData) {
   }
 
   const supabase = await createClient();
+  const { data: venue } = await supabase
+    .from("venues")
+    .select("id")
+    .eq("id", parsed.data.venueId)
+    .eq("owner_id", user.id)
+    .single();
+
+  if (!venue) {
+    return { error: "Unauthorized" };
+  }
+
   const { error } = await supabase.from("extra_services").insert({
     venue_id: parsed.data.venueId,
     name: parsed.data.name,
@@ -343,7 +364,7 @@ export async function createExtraServiceAction(formData: FormData) {
 }
 
 export async function reviewBookingAction(formData: FormData) {
-  const user = await requireAdminUser();
+  const user = await requireSubscribedOwnerUser();
   const parsed = bookingReviewSchema.safeParse({
     bookingId: formData.get("bookingId"),
     action: formData.get("action"),
@@ -367,7 +388,7 @@ export async function reviewBookingAction(formData: FormData) {
   if (fetchError || !booking) throw new Error("Booking not found");
 
   // Multi-tenant check (if owner)
-  if (user.role === "owner" && booking.halls.venues.owner_id !== user.id) {
+  if (booking.halls.venues.owner_id !== user.id) {
     throw new Error("Forbidden");
   }
 
@@ -435,7 +456,7 @@ export async function reviewBookingAction(formData: FormData) {
 }
 
 export async function recordManualPaymentAction(formData: FormData) {
-  const user = await requireAdminUser();
+  const user = await requireSubscribedOwnerUser();
   const parsed = paymentSchema.safeParse({
     bookingId: formData.get("bookingId"),
     amount: formData.get("amount"),
@@ -458,7 +479,7 @@ export async function recordManualPaymentAction(formData: FormData) {
 
   if (fetchError || !booking) throw new Error("Booking not found");
 
-  if (user.role === "owner" && booking.halls.venues.owner_id !== user.id) {
+  if (booking.halls.venues.owner_id !== user.id) {
     throw new Error("Forbidden");
   }
 
@@ -493,7 +514,7 @@ export async function recordManualPaymentAction(formData: FormData) {
 }
 
 export async function markNotificationReadAction(formData: FormData) {
-  const user = await requireAdminUser();
+  const user = await requireSubscribedOwnerUser();
   const notificationId = String(formData.get("notificationId") ?? "");
 
   if (!notificationId) {
@@ -514,7 +535,7 @@ export async function markNotificationReadAction(formData: FormData) {
 }
 
 export async function verifyPaymentSubmissionAction(formData: FormData) {
-  const user = await requireAdminUser();
+  const user = await requireSubscribedOwnerUser();
   const parsed = paymentVerificationSchema.safeParse({
     paymentId: formData.get("paymentId"),
     bookingId: formData.get("bookingId"),
@@ -538,7 +559,7 @@ export async function verifyPaymentSubmissionAction(formData: FormData) {
 
   if (fetchError || !booking) throw new Error("Booking not found");
 
-  if (user.role === "owner" && booking.halls.venues.owner_id !== user.id) {
+  if (booking.halls.venues.owner_id !== user.id) {
     throw new Error("Forbidden");
   }
 
@@ -578,12 +599,7 @@ export async function verifyPaymentSubmissionAction(formData: FormData) {
 
 export async function updateOwnerProfileAction(formData: FormData) {
   try {
-    const user = await requireAdminUser();
-
-    // Only owners can update their own profile
-    if (user.role !== "owner") {
-      throw new Error("Only venue owners can update this information");
-    }
+    const user = await requireOwnerUser();
 
     const fullName = formData.get("fullName") as string;
     const phoneNumber = formData.get("phoneNumber") as string;
@@ -607,9 +623,9 @@ export async function updateOwnerProfileAction(formData: FormData) {
 
     const supabase = await createClient();
 
-    // Update admin_users table
+    // Update profile metadata kept alongside the admin account.
     const { error } = await supabase
-      .from("admin_users")
+      .from("profiles")
       .update({
         full_name: fullName.trim(),
         phone_number: phoneNumber.trim(),
