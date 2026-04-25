@@ -1,7 +1,7 @@
 -- Structured decor package and booking customization support.
 -- Keeps legacy decor_packages.price/image_url/decor_package_id fields intact for existing data.
 
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 ALTER TABLE public.decor_packages
     ADD COLUMN IF NOT EXISTS theme_type TEXT,
@@ -25,7 +25,7 @@ ALTER TABLE public.decor_packages
     ALTER COLUMN base_price SET DEFAULT 0;
 
 CREATE TABLE IF NOT EXISTS public.decor_items (
-    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     venue_id UUID NOT NULL REFERENCES public.venues(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
     category TEXT NOT NULL,
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS public.decor_items (
 );
 
 CREATE TABLE IF NOT EXISTS public.decor_package_items (
-    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     package_id UUID NOT NULL REFERENCES public.decor_packages(id) ON DELETE CASCADE,
     item_id UUID NOT NULL REFERENCES public.decor_items(id) ON DELETE CASCADE,
     display_order INTEGER NOT NULL DEFAULT 0,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS public.decor_package_items (
 );
 
 CREATE TABLE IF NOT EXISTS public.decor_addons (
-    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     venue_id UUID NOT NULL REFERENCES public.venues(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
     category TEXT NOT NULL,
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS public.decor_addons (
 );
 
 CREATE TABLE IF NOT EXISTS public.decor_package_addons (
-    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     package_id UUID NOT NULL REFERENCES public.decor_packages(id) ON DELETE CASCADE,
     addon_id UUID NOT NULL REFERENCES public.decor_addons(id) ON DELETE CASCADE,
     display_order INTEGER NOT NULL DEFAULT 0,
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS public.decor_package_addons (
 );
 
 CREATE TABLE IF NOT EXISTS public.decor_customization_options (
-    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     package_id UUID NOT NULL REFERENCES public.decor_packages(id) ON DELETE CASCADE,
     option_name TEXT NOT NULL,
     option_type TEXT NOT NULL CHECK (option_type IN ('select', 'radio', 'text')),
@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS public.decor_customization_options (
 );
 
 CREATE TABLE IF NOT EXISTS public.decor_customization_values (
-    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     option_id UUID NOT NULL REFERENCES public.decor_customization_options(id) ON DELETE CASCADE,
     value_label TEXT NOT NULL,
     price_delta NUMERIC(15, 2) NOT NULL DEFAULT 0,
@@ -93,7 +93,7 @@ ALTER TABLE public.bookings
     ADD COLUMN IF NOT EXISTS decor_package_id UUID REFERENCES public.decor_packages(id) ON DELETE SET NULL;
 
 CREATE TABLE IF NOT EXISTS public.booking_decor_selections (
-    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     booking_id UUID NOT NULL UNIQUE REFERENCES public.bookings(id) ON DELETE CASCADE,
     decor_package_id UUID REFERENCES public.decor_packages(id) ON DELETE SET NULL,
     package_name TEXT NOT NULL,
@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS public.booking_decor_selections (
 );
 
 CREATE TABLE IF NOT EXISTS public.booking_decor_addons (
-    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     booking_decor_selection_id UUID NOT NULL REFERENCES public.booking_decor_selections(id) ON DELETE CASCADE,
     decor_addon_id UUID REFERENCES public.decor_addons(id) ON DELETE SET NULL,
     addon_name TEXT NOT NULL,
@@ -115,7 +115,7 @@ CREATE TABLE IF NOT EXISTS public.booking_decor_addons (
 );
 
 CREATE TABLE IF NOT EXISTS public.booking_decor_customizations (
-    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     booking_decor_selection_id UUID NOT NULL REFERENCES public.booking_decor_selections(id) ON DELETE CASCADE,
     customization_option_id UUID REFERENCES public.decor_customization_options(id) ON DELETE SET NULL,
     customization_value_id UUID REFERENCES public.decor_customization_values(id) ON DELETE SET NULL,

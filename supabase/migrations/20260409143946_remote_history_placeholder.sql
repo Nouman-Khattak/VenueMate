@@ -1,0 +1,2 @@
+-- Placeholder for a migration version already recorded on the linked Supabase project.
+-- The original SQL is not present in this repository; keep this file so Supabase CLI history stays aligned.

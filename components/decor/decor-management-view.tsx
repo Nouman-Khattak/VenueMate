@@ -13,6 +13,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Trash2,
+  UploadCloud,
   X
 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -29,22 +30,28 @@ interface DecorManagementViewProps {
 }
 
 type DraftItem = {
+  clientKey: string;
   id?: string;
   name: string;
   category: string;
   description: string;
   imageUrl: string;
+  imagePreviewUrl?: string;
+  imageFileName?: string;
   includedNote: string;
   isActive: boolean;
 };
 
 type DraftAddon = {
+  clientKey: string;
   id?: string;
   name: string;
   category: string;
   description: string;
   extraPrice: number;
   imageUrl: string;
+  imagePreviewUrl?: string;
+  imageFileName?: string;
   isActive: boolean;
 };
 
@@ -74,6 +81,10 @@ const tabs = [
 const itemCategories = ["Stage Decor", "Floral Decor", "Entrance Decor", "Lighting Decor", "Seating/Table Decor", "Backdrop/Photo Booth"];
 const addonCategories = ["Floral", "Lighting", "Signage", "Seating", "Photo Booth", "Stage Upgrade"];
 const themeTypes = ["Mehndi", "Barat", "Walima", "Birthday", "Corporate", "Engagement", "Nikah", "Custom"];
+
+function createDraftKey(prefix: string) {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
 
 export function DecorManagementView({ venues, selectedVenueId, decorPackages }: DecorManagementViewProps) {
   const router = useRouter();
@@ -267,8 +278,12 @@ function DecorModal({
 }) {
   const [activeTab, setActiveTab] = useState<(typeof tabs)[number]["id"]>("basic");
   const [imagePreview, setImagePreview] = useState<string | null>(editingPackage?.coverImageUrl || editingPackage?.imageUrl || null);
+  const [coverFileName, setCoverFileName] = useState("");
+  const [galleryUrls, setGalleryUrls] = useState<string[]>(editingPackage?.galleryImages || []);
+  const [galleryPreviews, setGalleryPreviews] = useState<{ key: string; name: string; url: string }[]>([]);
   const [items, setItems] = useState<DraftItem[]>(() =>
-    editingPackage?.items.map((link) => ({
+    editingPackage?.items.map((link, index) => ({
+      clientKey: link.item.id || `item-${index}`,
       id: link.item.id,
       name: link.item.name,
       category: link.item.category,
@@ -279,7 +294,8 @@ function DecorModal({
     })) || []
   );
   const [addons, setAddons] = useState<DraftAddon[]>(() =>
-    editingPackage?.addons.map((link) => ({
+    editingPackage?.addons.map((link, index) => ({
+      clientKey: link.addon.id || `addon-${index}`,
       id: link.addon.id,
       name: link.addon.name,
       category: link.addon.category,
@@ -336,6 +352,34 @@ function DecorModal({
     }
 
     setImagePreview(URL.createObjectURL(file));
+    setCoverFileName(file.name);
+  };
+
+  const handleGalleryChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    setGalleryPreviews(files.map((file) => ({
+      key: createDraftKey("gallery"),
+      name: file.name,
+      url: URL.createObjectURL(file)
+    })));
+  };
+
+  const handleItemImageChange = (index: number, file: File) => {
+    const previewUrl = URL.createObjectURL(file);
+    setItems(items.map((item, rowIndex) => rowIndex === index ? {
+      ...item,
+      imagePreviewUrl: previewUrl,
+      imageFileName: file.name
+    } : item));
+  };
+
+  const handleAddonImageChange = (index: number, file: File) => {
+    const previewUrl = URL.createObjectURL(file);
+    setAddons(addons.map((addon, rowIndex) => rowIndex === index ? {
+      ...addon,
+      imagePreviewUrl: previewUrl,
+      imageFileName: file.name
+    } : addon));
   };
 
   return (
@@ -346,6 +390,7 @@ function DecorModal({
         <input type="hidden" name="items" />
         <input type="hidden" name="addons" />
         <input type="hidden" name="customizationOptions" />
+        <input type="hidden" name="galleryImages" value={galleryUrls.join("\n")} />
 
         <div className="flex gap-2 overflow-x-auto rounded-2xl bg-muted/20 p-1">
           {tabs.map((tab) => {
@@ -370,19 +415,13 @@ function DecorModal({
         {activeTab === "basic" && (
           <div className="space-y-5">
             <div className="flex gap-5">
-              <div className="group relative flex-shrink-0">
-                <div className="flex h-36 w-36 flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-border/40 bg-muted/20 transition-all group-hover:border-primary/30 group-hover:bg-muted/30">
-                  {imagePreview ? (
-                    <img src={imagePreview} alt="Preview" className="h-full w-full object-cover" />
-                  ) : (
-                    <>
-                      <ImageIcon size={24} className="mb-2 text-muted-foreground/50" />
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Cover</span>
-                    </>
-                  )}
-                </div>
-                <input type="file" name="decorImage" accept="image/*" onChange={handleImageChange} className="absolute inset-0 cursor-pointer opacity-0" />
-              </div>
+              <SingleImagePicker
+                inputName="decorImage"
+                label="Cover Image"
+                fileName={coverFileName}
+                previewUrl={imagePreview}
+                onChange={handleImageChange}
+              />
 
               <div className="grid flex-1 gap-4 md:grid-cols-2">
                 <Field label="Package Name">
@@ -408,9 +447,14 @@ function DecorModal({
                     <option value="inactive">Inactive</option>
                   </select>
                 </Field>
-                <Field label="Gallery URLs">
-                  <textarea name="galleryImages" defaultValue={(editingPackage?.galleryImages || []).join("\n")} rows={2} placeholder="One image URL per line" className={inputClass} />
-                </Field>
+                <div className="md:col-span-2">
+                  <GalleryPicker
+                    existingUrls={galleryUrls}
+                    previews={galleryPreviews}
+                    onChange={handleGalleryChange}
+                    onRemoveExisting={(url) => setGalleryUrls(galleryUrls.filter((item) => item !== url))}
+                  />
+                </div>
               </div>
             </div>
 
@@ -426,13 +470,25 @@ function DecorModal({
         {activeTab === "items" && (
           <RepeatableSection
             emptyText="Add stage, floral, entrance, lighting, seating, or photo booth sections included in this package."
-            onAdd={() => setItems([...items, { name: "", category: "Stage Decor", description: "", imageUrl: "", includedNote: "", isActive: true }])}
+            onAdd={() => setItems([...items, { clientKey: createDraftKey("item"), name: "", category: "Stage Decor", description: "", imageUrl: "", includedNote: "", isActive: true }])}
           >
             {items.map((item, index) => (
-              <ConfigRow key={index} onRemove={() => setItems(items.filter((_, rowIndex) => rowIndex !== index))}>
+              <ConfigRow key={item.clientKey} onRemove={() => setItems(items.filter((_, rowIndex) => rowIndex !== index))}>
                 <Field label="Item Name"><input value={item.name} onChange={(event) => updateItem(index, "name", event.target.value, items, setItems)} className={inputClass} placeholder="Fresh floral stage frame" /></Field>
                 <Field label="Category"><SelectList value={item.category} options={itemCategories} onChange={(value) => updateItem(index, "category", value, items, setItems)} /></Field>
-                <Field label="Image URL"><input value={item.imageUrl} onChange={(event) => updateItem(index, "imageUrl", event.target.value, items, setItems)} className={inputClass} placeholder="https://..." /></Field>
+                <SingleImagePicker
+                  inputName={`itemImage-${item.clientKey}`}
+                  label="Item Image"
+                  fileName={item.imageFileName}
+                  previewUrl={item.imagePreviewUrl || item.imageUrl}
+                  compact
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      handleItemImageChange(index, file);
+                    }
+                  }}
+                />
                 <Field label="Included Note"><input value={item.includedNote} onChange={(event) => updateItem(index, "includedNote", event.target.value, items, setItems)} className={inputClass} placeholder="Included in base package" /></Field>
                 <Field label="Description"><textarea value={item.description} onChange={(event) => updateItem(index, "description", event.target.value, items, setItems)} rows={2} className={inputClass} /></Field>
                 <Toggle label="Active" checked={item.isActive} onChange={(checked) => updateItem(index, "isActive", checked, items, setItems)} />
@@ -444,14 +500,26 @@ function DecorModal({
         {activeTab === "addons" && (
           <RepeatableSection
             emptyText="Add optional upgrades customers can select during booking."
-            onAdd={() => setAddons([...addons, { name: "", category: "Floral", description: "", extraPrice: 0, imageUrl: "", isActive: true }])}
+            onAdd={() => setAddons([...addons, { clientKey: createDraftKey("addon"), name: "", category: "Floral", description: "", extraPrice: 0, imageUrl: "", isActive: true }])}
           >
             {addons.map((addon, index) => (
-              <ConfigRow key={index} onRemove={() => setAddons(addons.filter((_, rowIndex) => rowIndex !== index))}>
+              <ConfigRow key={addon.clientKey} onRemove={() => setAddons(addons.filter((_, rowIndex) => rowIndex !== index))}>
                 <Field label="Add-on Name"><input value={addon.name} onChange={(event) => updateAddon(index, "name", event.target.value, addons, setAddons)} className={inputClass} placeholder="Premium stage lighting" /></Field>
                 <Field label="Category"><SelectList value={addon.category} options={addonCategories} onChange={(value) => updateAddon(index, "category", value, addons, setAddons)} /></Field>
                 <Field label="Extra Price"><input type="number" min={0} value={addon.extraPrice} onChange={(event) => updateAddon(index, "extraPrice", Number(event.target.value), addons, setAddons)} className={inputClass} /></Field>
-                <Field label="Image URL"><input value={addon.imageUrl} onChange={(event) => updateAddon(index, "imageUrl", event.target.value, addons, setAddons)} className={inputClass} placeholder="https://..." /></Field>
+                <SingleImagePicker
+                  inputName={`addonImage-${addon.clientKey}`}
+                  label="Add-on Image"
+                  fileName={addon.imageFileName}
+                  previewUrl={addon.imagePreviewUrl || addon.imageUrl}
+                  compact
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      handleAddonImageChange(index, file);
+                    }
+                  }}
+                />
                 <Field label="Description"><textarea value={addon.description} onChange={(event) => updateAddon(index, "description", event.target.value, addons, setAddons)} rows={2} className={inputClass} /></Field>
                 <Toggle label="Active" checked={addon.isActive} onChange={(checked) => updateAddon(index, "isActive", checked, addons, setAddons)} />
               </ConfigRow>
@@ -522,6 +590,105 @@ function Field({ children, label }: { children: React.ReactNode; label: string }
       <span className="ml-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">{label}</span>
       {children}
     </label>
+  );
+}
+
+function SingleImagePicker({
+  compact,
+  fileName,
+  inputName,
+  label,
+  onChange,
+  previewUrl
+}: {
+  compact?: boolean;
+  fileName?: string;
+  inputName: string;
+  label: string;
+  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  previewUrl?: string | null;
+}) {
+  return (
+    <label className={cn("group block space-y-1", compact && "min-h-full")}>
+      <span className="ml-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">{label}</span>
+      <div className={cn(
+        "relative flex cursor-pointer overflow-hidden rounded-3xl border-2 border-dashed border-border/50 bg-muted/20 transition-all hover:border-primary/40 hover:bg-muted/30",
+        compact ? "min-h-[120px] items-center gap-4 p-3" : "h-36 w-36 items-center justify-center"
+      )}>
+        {previewUrl ? (
+          <>
+            <img src={previewUrl} alt={label} className={cn("object-cover", compact ? "h-24 w-24 rounded-2xl" : "h-full w-full")} />
+            <div className={cn(
+              "absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100",
+              compact && "static flex-1 bg-transparent text-foreground opacity-100"
+            )}>
+              <div className="flex items-center gap-2 rounded-2xl bg-white/15 px-3 py-2 text-[10px] font-black uppercase tracking-widest backdrop-blur-md">
+                <UploadCloud size={14} />
+                Replace
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className={cn("flex flex-col items-center justify-center text-center text-muted-foreground/60", compact && "w-full py-6")}>
+            <ImageIcon size={24} className="mb-2" />
+            <span className="text-[10px] font-black uppercase tracking-widest">Select Image</span>
+          </div>
+        )}
+        <input type="file" name={inputName} accept="image/*" onChange={onChange} className="absolute inset-0 cursor-pointer opacity-0" />
+      </div>
+      {fileName && <p className="line-clamp-1 px-1 text-[10px] font-semibold text-primary">{fileName}</p>}
+    </label>
+  );
+}
+
+function GalleryPicker({
+  existingUrls,
+  onChange,
+  onRemoveExisting,
+  previews
+}: {
+  existingUrls: string[];
+  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  onRemoveExisting: (url: string) => void;
+  previews: { key: string; name: string; url: string }[];
+}) {
+  return (
+    <div className="space-y-2">
+      <span className="ml-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">Gallery Images</span>
+      <div className="grid gap-3 rounded-3xl border border-border/50 bg-muted/10 p-3 md:grid-cols-[160px_1fr]">
+        <label className="flex min-h-[124px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/50 bg-background/60 text-center text-muted-foreground/60 transition-all hover:border-primary/40 hover:text-primary">
+          <UploadCloud size={22} className="mb-2" />
+          <span className="text-[10px] font-black uppercase tracking-widest">Select Images</span>
+          <input type="file" name="galleryImageFiles" accept="image/*" multiple onChange={onChange} className="sr-only" />
+        </label>
+
+        <div className="grid min-h-[124px] grid-cols-3 gap-2 md:grid-cols-4">
+          {existingUrls.map((url) => (
+            <div key={url} className="group relative overflow-hidden rounded-2xl bg-muted">
+              <img src={url} alt="Gallery image" className="h-24 w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => onRemoveExisting(url)}
+                aria-label="Remove gallery image"
+                className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-xl bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          ))}
+          {previews.map((preview) => (
+            <div key={preview.key} className="overflow-hidden rounded-2xl bg-muted">
+              <img src={preview.url} alt={preview.name} className="h-24 w-full object-cover" />
+            </div>
+          ))}
+          {existingUrls.length === 0 && previews.length === 0 && (
+            <div className="col-span-full flex h-24 items-center justify-center rounded-2xl bg-background/50 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
+              No gallery images
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
