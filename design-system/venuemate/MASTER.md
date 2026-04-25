@@ -6,7 +6,7 @@
 
 ---
 
-**Project:** VenueMate
+**Project:** Plan Karo
 **Generated:** 2026-04-08 11:48:32
 **Category:** Luxury/Premium Brand
 

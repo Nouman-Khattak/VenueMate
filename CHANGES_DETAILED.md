@@ -1,4 +1,4 @@
-# VenueMate Material Design 3 Migration - Detailed Changes
+# Plan Karo Material Design 3 Migration - Detailed Changes
 
 **Date**: April 11, 2026  
 **Migration Type**: Design System Layout Migration  

@@ -79,7 +79,7 @@ export function MaterialAppShell({ user, children }: MaterialAppShellProps) {
       {/* Logo/Header */}
       <Box sx={{ mb: 3 }}>
         <Typography variant="h6" sx={{ fontWeight: 700, color: "primary.main" }}>
-          VenueMate Admin
+          Plan Karo Admin
         </Typography>
       </Box>
 

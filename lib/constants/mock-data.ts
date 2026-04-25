@@ -17,7 +17,7 @@ import { ADMIN_ROLES } from "@/types";
 export const demoAdminUser: AdminUser = {
   id: "demo-super-admin",
   email: "admin@venuemate.pk",
-  fullName: "VenueMate Admin",
+  fullName: "Plan Karo Admin",
   role: ADMIN_ROLES.SUPER_ADMIN,
   isActive: true,
   subscriptionStatus: "active",

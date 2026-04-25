@@ -1,8 +1,8 @@
-# Material Design 3 Refactoring Guide - VenueMate Admin Panel
+# Material Design 3 Refactoring Guide - Plan Karo Admin Panel
 
 ## Overview
 
-This guide provides instructions for migrating the VenueMate Admin Panel UI from the existing glass-morphism design to **Google's Material Design 3** standards while preserving all existing functionality, APIs, and business logic.
+This guide provides instructions for migrating the Plan Karo Admin Panel UI from the existing glass-morphism design to **Google's Material Design 3** standards while preserving all existing functionality, APIs, and business logic.
 
 ### What Has Been Completed
 

@@ -15,7 +15,7 @@ export function Logo({ className, iconOnly = false }: LogoProps) {
       {!iconOnly && (
         <div className="flex flex-col">
           <span className="text-xl font-bold tracking-tight text-foreground leading-none font-bodoni italic">
-            VenueMate<span className="text-secondary not-italic">.</span>
+            Plan Karo<span className="text-secondary not-italic">.</span>
           </span>
           <span className="text-[9px] font-bold uppercase tracking-[0.4em] text-muted-foreground/80 mt-1 transition-colors group-hover:text-secondary">
             Elite Concierge

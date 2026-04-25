@@ -290,7 +290,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
 
           <div className="mt-auto pt-10 text-center">
             <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/40 leading-relaxed">
-              Secured by VenueMate Edge • v2.0.4-Luxe
+              Secured by Plan Karo Edge • v2.0.4-Luxe
             </p>
           </div>
         </motion.section>
