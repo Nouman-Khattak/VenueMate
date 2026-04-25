@@ -1,4 +1,4 @@
--- VenueMate clean Supabase handoff schema
+-- Plan Karo clean Supabase handoff schema
 -- Run this file in the Supabase SQL Editor on a new project.
 -- It consolidates the current app schema, including structured decor management.
 

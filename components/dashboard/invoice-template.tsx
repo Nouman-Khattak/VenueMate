@@ -41,7 +41,7 @@ export function InvoiceTemplate({ invoice }: InvoiceTemplateProps) {
                  <Logo iconOnly className="gap-0" />
                </div>
                <div className="space-y-1">
-                 <h1 className="font-bodoni text-4xl font-bold tracking-tight text-white leading-none">VenueMate</h1>
+                 <h1 className="font-bodoni text-4xl font-bold tracking-tight text-white leading-none">Plan Karo</h1>
                  <p className="text-[10px] font-bold uppercase tracking-[0.5em] text-emerald-400 opacity-90">Elite Concierge Service</p>
                </div>
              </div>
@@ -62,7 +62,7 @@ export function InvoiceTemplate({ invoice }: InvoiceTemplateProps) {
               <span>Provider Details</span>
             </div>
             <div className="space-y-1">
-              <p className="font-bold text-lg text-emerald-950">{venue?.name || "VenueMate Partner"}</p>
+              <p className="font-bold text-lg text-emerald-950">{venue?.name || "Plan Karo Partner"}</p>
               <p className="text-sm text-slate-500 leading-relaxed flex items-start gap-2">
                 <MapPin size={14} className="mt-0.5 shrink-0 text-emerald-600" />
                 {venue?.address || "Address details on file"}
@@ -208,9 +208,9 @@ export function InvoiceTemplate({ invoice }: InvoiceTemplateProps) {
         <div className="pt-10 border-t border-slate-100 flex items-center justify-between opacity-60">
            <div className="flex items-center gap-2">
               <Star size={14} className="text-amber-500" />
-              <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">VenueMate Powered Elite Concierge</p>
+              <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Plan Karo Powered Elite Concierge</p>
            </div>
-           <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">© 2025 VenueMate Technologies</p>
+           <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">© 2025 Plan Karo Technologies</p>
         </div>
       </div>
       

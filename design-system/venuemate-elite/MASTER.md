@@ -6,7 +6,7 @@
 
 ---
 
-**Project:** VenueMate Elite
+**Project:** Plan Karo Elite
 **Generated:** 2026-04-08 10:53:34
 **Category:** Micro SaaS
 
