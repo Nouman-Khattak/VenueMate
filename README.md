@@ -10,6 +10,7 @@ Admin dashboard for wedding hall owners and super admins. The app uses Next.js A
 - Multi-tenancy via PostgreSQL Row Level Security (RLS)
 - Hall management forms for halls, menu packages, and extra services
 - Booking review and manual payment actions
+- Booking-scoped customer/owner messaging after approved bookings and uploaded payment proof
 - Real-time notification system
 
 ## Project Structure
@@ -37,7 +38,7 @@ Update `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 
 3. Database Setup:
 - Run the contents of `supabase_schema.sql` in your Supabase SQL Editor.
-- This will create all tables, handle profile triggers, and enable Multi-tenancy RLS.
+- This will create all tables, chat RPCs, profile triggers, realtime chat publication setup, and Multi-tenancy RLS.
 - If you want the bundled demo logins (`admin@venuemate.pk` / `owner@venuemate.pk`), also run `tmp/setup_demo_users.sql`.
 - Re-running `tmp/setup_demo_users.sql` is the repair step for older demo users that return `500 Database error querying schema` during password login.
 

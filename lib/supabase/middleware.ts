@@ -45,6 +45,7 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname.startsWith("/venues") ||
     request.nextUrl.pathname.startsWith("/halls") ||
     request.nextUrl.pathname.startsWith("/bookings") ||
+    request.nextUrl.pathname.startsWith("/messages") ||
     request.nextUrl.pathname.startsWith("/invoices") ||
     request.nextUrl.pathname.startsWith("/calendar") ||
     request.nextUrl.pathname.startsWith("/reports") ||

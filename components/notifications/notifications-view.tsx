@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { markNotificationReadAction } from "@/lib/actions/admin";
 import { formatDate } from "@/lib/utils/format";
 import type { NotificationItem } from "@/types";
@@ -26,6 +28,14 @@ export function NotificationsView({ notifications }: NotificationsViewProps) {
             </div>
             <div className="flex items-center gap-3">
               <StatusBadge value={notification.read ? "active" : "pending"} />
+              {notification.linkUrl ? (
+                <Link
+                  href={notification.linkUrl}
+                  className="rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-ink"
+                >
+                  Open
+                </Link>
+              ) : null}
               {!notification.read ? (
                 <form action={markNotificationReadAction}>
                   <input type="hidden" name="notificationId" value={notification.id} />

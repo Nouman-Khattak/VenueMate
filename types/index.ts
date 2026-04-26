@@ -15,6 +15,7 @@ export type BookingStatus =
   | "cancelled"
   | "completed";
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded" | "pending_verification" | "verified" | "rejected";
+export type NotificationType = "booking" | "payment" | "reminder" | "system" | "chat";
 export type EventSlot = "lunch" | "dinner";
 export type EventType =
   | "nikah"
@@ -307,6 +308,8 @@ export interface Booking {
   paymentStatus: PaymentStatus;
   reviewReason?: string;
   reviewedAt?: string;
+  chatThreadId?: string;
+  chatEligible?: boolean;
   createdAt: string;
 }
 
@@ -336,9 +339,46 @@ export interface NotificationItem {
   userId: string;
   title: string;
   body: string;
-  type: "booking" | "payment" | "reminder" | "system";
+  type: NotificationType;
+  linkUrl?: string | null;
+  metadata?: Record<string, unknown>;
   read: boolean;
   createdAt: string;
+}
+
+export interface BookingChatMessage {
+  id: string;
+  threadId: string;
+  senderId: string;
+  body: string;
+  readAt?: string | null;
+  createdAt: string;
+}
+
+export interface BookingChatThread {
+  id: string;
+  bookingId: string;
+  customerId: string;
+  ownerId: string;
+  venueId: string;
+  customerName: string;
+  customerPhone: string;
+  venueName: string;
+  hallName: string;
+  eventType?: string | null;
+  date: string;
+  slot: EventSlot;
+  totalPrice: number;
+  paymentStatus: PaymentStatus;
+  lastMessageAt?: string | null;
+  lastMessageBody?: string | null;
+  lastMessageSenderId?: string | null;
+  customerLastReadAt?: string | null;
+  ownerLastReadAt?: string | null;
+  unreadCount: number;
+  messages?: BookingChatMessage[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface DailyReport {

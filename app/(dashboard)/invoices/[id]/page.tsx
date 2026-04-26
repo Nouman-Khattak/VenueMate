@@ -24,7 +24,7 @@ export default async function InvoiceDetailPage({ params }: InvoiceDetailPagePro
 
   return (
     <MaterialPageContainer>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+      <Box className="no-print" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
         <Link href="/invoices">
           <MaterialButton variant="outlined">
             <ArrowLeft style={{ marginRight: '8px' }} size={18} />
@@ -37,13 +37,13 @@ export default async function InvoiceDetailPage({ params }: InvoiceDetailPagePro
       </Box>
 
       {invoice.status === "paid" && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3, p: 2, backgroundColor: '#e8f5e9', borderRadius: '8px' }}>
+        <Box className="no-print" sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3, p: 2, backgroundColor: '#e8f5e9', borderRadius: '8px' }}>
           <CheckCircle2 size={20} color="#4caf50" />
           <span style={{ color: '#2e7d32' }}>This invoice has been paid in full.</span>
         </Box>
       )}
 
-      <Box sx={{ backgroundColor: 'white', p: 4, borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+      <Box className="invoice-print-shell" sx={{ backgroundColor: 'white', p: 4, borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
         <InvoiceTemplate invoice={invoice} />
       </Box>
       
