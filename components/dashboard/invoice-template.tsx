@@ -28,7 +28,7 @@ export function InvoiceTemplate({ invoice }: InvoiceTemplateProps) {
   const balanceDue = Number(invoice.totalAmount) - totalPaid;
 
   return (
-    <div className="mx-auto w-full max-w-[800px] bg-white text-slate-900 shadow-2xl p-0 overflow-hidden print:shadow-none print:m-0 print:max-w-none">
+    <div className="invoice-container mx-auto w-full max-w-[800px] bg-white text-slate-900 shadow-2xl p-0 overflow-hidden print:shadow-none print:m-0 print:max-w-none">
       {/* Decorative Brand Header */}
       <div className="relative h-40 bg-[#022c22] p-10 overflow-hidden print:h-32">
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/20 to-transparent" />
@@ -217,18 +217,100 @@ export function InvoiceTemplate({ invoice }: InvoiceTemplateProps) {
       {/* Print Specific styles */}
       <style jsx global>{`
         @media print {
-          body * { visibility: hidden; }
-          .invoice-container, .invoice-container * { visibility: visible; }
+          @page {
+            size: A4;
+            margin: 0;
+          }
+          html,
+          body {
+            background: #ffffff !important;
+            width: 210mm !important;
+            height: 286mm !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+          body * {
+            visibility: hidden !important;
+          }
+          .invoice-container,
+          .invoice-container * {
+            visibility: visible !important;
+          }
+          body > *:not(:has(.invoice-container)) {
+            display: none !important;
+          }
+          .MuiContainer-root,
+          .invoice-print-shell {
+            width: 210mm !important;
+            max-width: 210mm !important;
+            height: 286mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            background: #ffffff !important;
+          }
           .invoice-container { 
-            position: absolute; 
-            left: 0; 
-            top: 0; 
-            width: 100%;
+            position: absolute !important; 
+            left: 0 !important; 
+            top: 0 !important; 
+            width: 238.6mm !important;
+            max-width: 238.6mm !important;
+            height: 325mm !important;
             box-shadow: none !important;
             margin: 0 !important;
             padding: 0 !important;
+            overflow: hidden !important;
+            transform: scale(0.88);
+            transform-origin: top left;
           }
-          .no-print { display: none !important; }
+          .invoice-container > div:first-child {
+            height: 26mm !important;
+            padding: 7mm 9mm !important;
+          }
+          .invoice-container > div:nth-child(2) {
+            padding: 7mm 9mm !important;
+            gap: 5mm !important;
+          }
+          .invoice-container h1,
+          .invoice-container h2 {
+            font-size: 24pt !important;
+          }
+          .invoice-container h3 {
+            font-size: 22pt !important;
+          }
+          .invoice-container .space-y-10 > :not([hidden]) ~ :not([hidden]) {
+            margin-top: 5mm !important;
+          }
+          .invoice-container .p-10,
+          .invoice-container .p-8,
+          .invoice-container .p-6 {
+            padding: 5mm !important;
+          }
+          .invoice-container .py-5 {
+            padding-top: 3mm !important;
+            padding-bottom: 3mm !important;
+          }
+          .invoice-container .py-4 {
+            padding-top: 2.5mm !important;
+            padding-bottom: 2.5mm !important;
+          }
+          .invoice-container .px-6 {
+            padding-left: 4mm !important;
+            padding-right: 4mm !important;
+          }
+          .invoice-container table {
+            page-break-inside: avoid;
+          }
+          .invoice-container * {
+            page-break-inside: avoid;
+          }
+          .no-print {
+            display: none !important;
+          }
         }
       `}</style>
     </div>
