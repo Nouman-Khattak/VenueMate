@@ -9,17 +9,15 @@ export default async function InvoicesPage() {
   const invoices = await getInvoices(user);
 
   return (
-    <MaterialPageContainer>
+    <MaterialPageContainer maxWidth="xl">
       <MaterialPageHeader
         title="Revenue & Invoices"
         subtitle="Track formal billing snapshots, payment statuses, and revenue documentation."
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Suspense fallback={<div>Loading...</div>}>
-          <InvoiceList invoices={invoices} />
-        </Suspense>
-      </div>
+      <Suspense fallback={<div>Loading...</div>}>
+        <InvoiceList invoices={invoices} />
+      </Suspense>
     </MaterialPageContainer>
   );
 }

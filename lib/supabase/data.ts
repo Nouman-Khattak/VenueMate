@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import type {
   AdminRole,
   AdminUser,
+  BookingChatMessage,
+  BookingChatThread,
   DecorPackage,
   OwnerAccountOnboardingState,
   Booking,
@@ -150,6 +152,49 @@ function mapDecorPackage(row: any): DecorPackage {
     addons: [],
     customizationOptions: [],
     createdAt: row.created_at
+  };
+}
+
+function mapChatMessage(row: any): BookingChatMessage {
+  return {
+    id: row.id,
+    threadId: row.thread_id,
+    senderId: row.sender_id,
+    body: row.body,
+    readAt: row.read_at,
+    createdAt: row.created_at
+  };
+}
+
+function mapChatThread(row: any, unreadCount = 0, messages?: BookingChatMessage[]): BookingChatThread {
+  const booking = row.bookings;
+  const hall = booking?.halls;
+  const venue = hall?.venues;
+
+  return {
+    id: row.id,
+    bookingId: row.booking_id,
+    customerId: row.customer_id,
+    ownerId: row.owner_id,
+    venueId: row.venue_id,
+    customerName: booking?.customer_name ?? "Customer",
+    customerPhone: booking?.customer_phone ?? "",
+    venueName: venue?.name ?? "Venue",
+    hallName: hall?.name ?? "Hall",
+    eventType: booking?.event_type,
+    date: booking?.date,
+    slot: booking?.slot,
+    totalPrice: Number(booking?.total_price ?? 0),
+    paymentStatus: booking?.payment_status,
+    lastMessageAt: row.last_message_at,
+    lastMessageBody: row.last_message_body,
+    lastMessageSenderId: row.last_message_sender_id,
+    customerLastReadAt: row.customer_last_read_at,
+    ownerLastReadAt: row.owner_last_read_at,
+    unreadCount,
+    messages,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at
   };
 }
 
@@ -355,6 +400,8 @@ export async function getBookings(user: AdminUser): Promise<Booking[]> {
       halls!inner(venues!inner(owner_id)),
       menu_packages(*),
       decor_packages(*),
+      payments(id, status, receipt_url, receipt_path),
+      chatThreads:booking_chat_threads(id),
       booking_menu_selections(*, menu_items(*)),
       decorSelection:booking_decor_selections(
         *,
@@ -363,10 +410,21 @@ export async function getBookings(user: AdminUser): Promise<Booking[]> {
       )
     `)
     .eq("halls.venues.owner_id", user.id)
-    .order("date", { ascending: true });
+    .order("created_at", { ascending: false });
   if (error) throw error;
 
   return (data || []).map((row: any) => ({
+    ...(() => {
+      const hasPaymentProof = (row.payments || []).some((payment: any) =>
+        payment.status !== "rejected" &&
+        (Boolean(payment.receipt_url) || Boolean(payment.receipt_path))
+      );
+
+      return {
+        chatThreadId: row.chatThreads?.[0]?.id,
+        chatEligible: row.status === "approved" && hasPaymentProof
+      };
+    })(),
     id: row.id,
     hallId: row.hall_id,
     userId: row.user_id,
@@ -465,9 +523,109 @@ export async function getNotifications(user: AdminUser): Promise<NotificationIte
     title: row.title,
     body: row.body,
     type: row.type,
+    linkUrl: row.link_url,
+    metadata: row.metadata ?? {},
     read: row.read,
     createdAt: row.created_at
   })) as NotificationItem[];
+}
+
+async function getUnreadCountsForThreads(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  threads: any[],
+  userId: string
+) {
+  const threadIds = threads.map((thread) => thread.id);
+  if (threadIds.length === 0) {
+    return new Map<string, number>();
+  }
+
+  const { data, error } = await supabase
+    .from("booking_chat_messages")
+    .select("thread_id, sender_id, created_at")
+    .in("thread_id", threadIds)
+    .neq("sender_id", userId);
+
+  if (error) throw error;
+
+  const lastReadByThread = new Map(
+    threads.map((thread) => [thread.id, thread.owner_last_read_at ? new Date(thread.owner_last_read_at).getTime() : 0])
+  );
+  const counts = new Map<string, number>();
+
+  (data || []).forEach((message: any) => {
+    const lastRead = lastReadByThread.get(message.thread_id) ?? 0;
+    if (new Date(message.created_at).getTime() > lastRead) {
+      counts.set(message.thread_id, (counts.get(message.thread_id) ?? 0) + 1);
+    }
+  });
+
+  return counts;
+}
+
+export async function getOwnerChatThreads(user: AdminUser): Promise<BookingChatThread[]> {
+  assertOwnerScope(user);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("booking_chat_threads")
+    .select(`
+      *,
+      bookings!inner(
+        customer_name,
+        customer_phone,
+        event_type,
+        date,
+        slot,
+        total_price,
+        payment_status,
+        halls!inner(name, venues!inner(name, owner_id))
+      )
+    `)
+    .eq("owner_id", user.id)
+    .order("last_message_at", { ascending: false });
+
+  if (error) throw error;
+
+  const rows = data || [];
+  const unreadCounts = await getUnreadCountsForThreads(supabase, rows, user.id);
+
+  return rows.map((row: any) => mapChatThread(row, unreadCounts.get(row.id) ?? 0));
+}
+
+export async function getOwnerChatThread(user: AdminUser, threadId: string): Promise<BookingChatThread | null> {
+  assertOwnerScope(user);
+  const supabase = await createClient();
+  const { data: thread, error } = await supabase
+    .from("booking_chat_threads")
+    .select(`
+      *,
+      bookings!inner(
+        customer_name,
+        customer_phone,
+        event_type,
+        date,
+        slot,
+        total_price,
+        payment_status,
+        halls!inner(name, venues!inner(name, owner_id))
+      )
+    `)
+    .eq("id", threadId)
+    .eq("owner_id", user.id)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!thread) return null;
+
+  const { data: messages, error: messagesError } = await supabase
+    .from("booking_chat_messages")
+    .select("*")
+    .eq("thread_id", threadId)
+    .order("created_at", { ascending: true });
+
+  if (messagesError) throw messagesError;
+
+  return mapChatThread(thread, 0, (messages || []).map(mapChatMessage));
 }
 
 export async function getStandardSubscriptionPlan(): Promise<SubscriptionPlan | null> {

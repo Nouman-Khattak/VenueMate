@@ -6,6 +6,7 @@ import {
   ChartColumnBig,
   CreditCard,
   LayoutDashboard,
+  MessageSquareText,
   Sparkles,
   Receipt,
   Settings,
@@ -57,6 +58,11 @@ export const ownerNavigation: NavItem[] = [
     href: "/bookings",
     label: "Bookings",
     icon: CalendarDays
+  },
+  {
+    href: "/messages",
+    label: "Messages",
+    icon: MessageSquareText
   },
   {
     href: "/invoices",

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   User, 
@@ -12,11 +14,12 @@ import {
   Info,
   CreditCard,
   MessageSquareQuote,
+  MessageSquareText,
   Sparkles,
   Utensils,
-  ExternalLink,
   Eye,
-  Receipt
+  Receipt,
+  Loader2
 } from "lucide-react";
 
 import { recordManualPaymentAction, reviewBookingAction, verifyPaymentSubmissionAction } from "@/lib/actions/admin";
@@ -46,6 +49,51 @@ const item = {
   hidden: { y: 20, opacity: 0 },
   show: { y: 0, opacity: 1 }
 };
+
+function BookingReviewButtons() {
+  const { pending } = useFormStatus();
+  const [intent, setIntent] = useState<"approve" | "reject" | null>(null);
+
+  useEffect(() => {
+    if (!pending) {
+      setIntent(null);
+    }
+  }, [pending]);
+
+  const approving = pending && intent === "approve";
+  const rejecting = pending && intent === "reject";
+
+  return (
+    <div className="flex gap-3">
+      <button
+        type="submit"
+        name="action"
+        value="approve"
+        disabled={pending}
+        onClick={() => setIntent("approve")}
+        className="flex-1 rounded-2xl bg-secondary px-4 py-3 text-xs font-bold uppercase tracking-widest text-secondary-foreground shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-75"
+      >
+        <span className="flex items-center justify-center gap-2">
+          {approving && <Loader2 size={14} className="animate-spin" />}
+          {approving ? "Approving" : "Approve"}
+        </span>
+      </button>
+      <button
+        type="submit"
+        name="action"
+        value="reject"
+        disabled={pending}
+        onClick={() => setIntent("reject")}
+        className="flex-1 rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs font-bold uppercase tracking-widest text-destructive transition-all hover:bg-destructive hover:text-destructive-foreground disabled:pointer-events-none disabled:opacity-60"
+      >
+        <span className="flex items-center justify-center gap-2">
+          {rejecting && <Loader2 size={14} className="animate-spin" />}
+          {rejecting ? "Rejecting" : "Reject"}
+        </span>
+      </button>
+    </div>
+  );
+}
 
 export function BookingManagementView({
   bookings,
@@ -256,6 +304,36 @@ function BookingActionCenter({ booking, bookingPayments }: { booking: Booking, b
 
   return (
     <div className="flex h-full flex-col space-y-4">
+      <div className="rounded-3xl border border-border/40 bg-muted/10 p-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-secondary/10 text-secondary">
+            <MessageSquareText size={18} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-muted-foreground/45">Customer chat</p>
+            {booking.chatThreadId ? (
+              <>
+                <p className="mt-1 text-sm font-bold text-foreground">Conversation is active.</p>
+                <Link
+                  href={`/messages/${booking.chatThreadId}`}
+                  className="mt-3 inline-flex w-full items-center justify-center rounded-2xl bg-secondary px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-secondary-foreground shadow-lg shadow-secondary/15 transition hover:scale-[1.02]"
+                >
+                  Open messages
+                </Link>
+              </>
+            ) : booking.chatEligible ? (
+              <p className="mt-1 text-sm font-medium leading-6 text-muted-foreground">
+                Chat is unlocked. It will appear in Messages when the customer opens the conversation.
+              </p>
+            ) : (
+              <p className="mt-1 text-sm font-medium leading-6 text-muted-foreground">
+                Unlocks after approval and uploaded payment proof.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div className="flex items-center gap-1 rounded-2xl bg-muted/20 p-1 border border-border/40">
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -309,24 +387,7 @@ function BookingActionCenter({ booking, bookingPayments }: { booking: Booking, b
                       placeholder="Optional notes for the customer..."
                       className="w-full flex-1 rounded-2xl border border-border/50 bg-background px-4 py-3 text-sm focus:ring-2 focus:ring-secondary/20 outline-none transition-all"
                     />
-                    <div className="flex gap-3">
-                      <button
-                        type="submit"
-                        name="action"
-                        value="approve"
-                        className="flex-1 rounded-2xl bg-secondary px-4 py-3 text-xs font-bold uppercase tracking-widest text-secondary-foreground shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="submit"
-                        name="action"
-                        value="reject"
-                        className="flex-1 rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs font-bold uppercase tracking-widest text-destructive transition-all hover:bg-destructive hover:text-destructive-foreground"
-                      >
-                        Reject
-                      </button>
-                    </div>
+                    <BookingReviewButtons />
                   </form>
                 ) : (
                   <div className="flex flex-col flex-1 items-center justify-center space-y-4 text-center">
