@@ -1674,13 +1674,13 @@ DROP POLICY IF EXISTS "Owners upload venue media" ON storage.objects;
 CREATE POLICY "Owners upload venue media" ON storage.objects
 FOR INSERT TO authenticated
 WITH CHECK (
-  (bucket_id = 'venues' AND auth.uid()::text = (storage.foldername(name))[1])
-  OR (bucket_id = 'decor' AND auth.uid()::text = (storage.foldername(name))[1])
+  (bucket_id = 'venues' AND auth.uid()::text = (storage.foldername(storage.objects.name))[1])
+  OR (bucket_id = 'decor' AND auth.uid()::text = (storage.foldername(storage.objects.name))[1])
   OR (
     bucket_id = 'dishes'
     AND EXISTS (
       SELECT 1 FROM public.venues
-      WHERE venues.id::text = (storage.foldername(name))[1]
+      WHERE venues.id::text = (storage.foldername(storage.objects.name))[1]
         AND venues.owner_id = auth.uid()
     )
   )
@@ -1690,25 +1690,25 @@ DROP POLICY IF EXISTS "Owners update venue media" ON storage.objects;
 CREATE POLICY "Owners update venue media" ON storage.objects
 FOR UPDATE TO authenticated
 USING (
-  (bucket_id = 'venues' AND auth.uid()::text = (storage.foldername(name))[1])
-  OR (bucket_id = 'decor' AND auth.uid()::text = (storage.foldername(name))[1])
+  (bucket_id = 'venues' AND auth.uid()::text = (storage.foldername(storage.objects.name))[1])
+  OR (bucket_id = 'decor' AND auth.uid()::text = (storage.foldername(storage.objects.name))[1])
   OR (
     bucket_id = 'dishes'
     AND EXISTS (
       SELECT 1 FROM public.venues
-      WHERE venues.id::text = (storage.foldername(name))[1]
+      WHERE venues.id::text = (storage.foldername(storage.objects.name))[1]
         AND venues.owner_id = auth.uid()
     )
   )
 )
 WITH CHECK (
-  (bucket_id = 'venues' AND auth.uid()::text = (storage.foldername(name))[1])
-  OR (bucket_id = 'decor' AND auth.uid()::text = (storage.foldername(name))[1])
+  (bucket_id = 'venues' AND auth.uid()::text = (storage.foldername(storage.objects.name))[1])
+  OR (bucket_id = 'decor' AND auth.uid()::text = (storage.foldername(storage.objects.name))[1])
   OR (
     bucket_id = 'dishes'
     AND EXISTS (
       SELECT 1 FROM public.venues
-      WHERE venues.id::text = (storage.foldername(name))[1]
+      WHERE venues.id::text = (storage.foldername(storage.objects.name))[1]
         AND venues.owner_id = auth.uid()
     )
   )
@@ -1718,13 +1718,13 @@ DROP POLICY IF EXISTS "Owners delete venue media" ON storage.objects;
 CREATE POLICY "Owners delete venue media" ON storage.objects
 FOR DELETE TO authenticated
 USING (
-  (bucket_id = 'venues' AND auth.uid()::text = (storage.foldername(name))[1])
-  OR (bucket_id = 'decor' AND auth.uid()::text = (storage.foldername(name))[1])
+  (bucket_id = 'venues' AND auth.uid()::text = (storage.foldername(storage.objects.name))[1])
+  OR (bucket_id = 'decor' AND auth.uid()::text = (storage.foldername(storage.objects.name))[1])
   OR (
     bucket_id = 'dishes'
     AND EXISTS (
       SELECT 1 FROM public.venues
-      WHERE venues.id::text = (storage.foldername(name))[1]
+      WHERE venues.id::text = (storage.foldername(storage.objects.name))[1]
         AND venues.owner_id = auth.uid()
     )
   )
@@ -1735,7 +1735,7 @@ CREATE POLICY "Users upload subscription receipts" ON storage.objects
 FOR INSERT TO authenticated
 WITH CHECK (
   bucket_id = 'subscription-receipts'
-  AND auth.uid()::text = (storage.foldername(name))[1]
+  AND auth.uid()::text = (storage.foldername(storage.objects.name))[1]
 );
 
 DROP POLICY IF EXISTS "Users and admins read subscription receipts" ON storage.objects;
@@ -1743,7 +1743,7 @@ CREATE POLICY "Users and admins read subscription receipts" ON storage.objects
 FOR SELECT TO authenticated
 USING (
   bucket_id = 'subscription-receipts'
-  AND (auth.uid()::text = (storage.foldername(name))[1] OR public.is_super_admin())
+  AND (auth.uid()::text = (storage.foldername(storage.objects.name))[1] OR public.is_super_admin())
 );
 
 DROP POLICY IF EXISTS "Customers upload payment receipts" ON storage.objects;
@@ -1751,7 +1751,7 @@ CREATE POLICY "Customers upload payment receipts" ON storage.objects
 FOR INSERT TO authenticated
 WITH CHECK (
   bucket_id = 'payment-receipts'
-  AND auth.uid()::text = (storage.foldername(name))[1]
+  AND auth.uid()::text = (storage.foldername(storage.objects.name))[1]
 );
 
 DROP POLICY IF EXISTS "Customers and owners read payment receipts" ON storage.objects;
@@ -1760,14 +1760,14 @@ FOR SELECT TO authenticated
 USING (
   bucket_id = 'payment-receipts'
   AND (
-    auth.uid()::text = (storage.foldername(name))[1]
+    auth.uid()::text = (storage.foldername(storage.objects.name))[1]
     OR public.is_super_admin()
     OR EXISTS (
       SELECT 1
       FROM public.bookings
       JOIN public.halls ON halls.id = bookings.hall_id
       JOIN public.venues ON venues.id = halls.venue_id
-      WHERE bookings.id::text = (storage.foldername(name))[2]
+      WHERE bookings.id::text = (storage.foldername(storage.objects.name))[2]
         AND venues.owner_id = auth.uid()
     )
   )
